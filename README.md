@@ -1,41 +1,66 @@
+        
 ```
-    # حذف قاعدة السماح للمسؤولين من AppLocker
-$policy = Get-AppLockerPolicy -Local
-$rule = $policy.RuleCollections | Where-Object { $_.Name -like "*Administrators*" }
-if ($rule) { Remove-AppLockerPolicy -Rule $rule -ErrorAction SilentlyContinue }
+Write-Host "`n=== Windows Edition ===" -ForegroundColor Cyan
+DISM.exe /Online /Get-CurrentEdition
+
+Write-Host "`n=== Domain Status ===" -ForegroundColor Cyan
+Get-CimInstance Win32_ComputerSystem |
+Select-Object Name, Domain, PartOfDomain
+
+Write-Host "`n=== Application Identity ===" -ForegroundColor Cyan
+Get-Service AppIDSvc
+
+Write-Host "`n=== Local AppLocker Policy ===" -ForegroundColor Cyan
+[xml]$local = Get-AppLockerPolicy -Local -Xml
+$local.AppLockerPolicy.RuleCollection |
+Format-Table Type, EnforcementMode
+
+Write-Host "`n=== Effective AppLocker Policy ===" -ForegroundColor Cyan
+[xml]$effective = Get-AppLockerPolicy -Effective -Xml
+$effective.AppLockerPolicy.RuleCollection |
+Format-Table Type, EnforcementMode
+
+Write-Host "`n=== Executable Rules ===" -ForegroundColor Cyan
+$effective.AppLockerPolicy.RuleCollection |
+Where-Object {$_.Type -eq "Exe"} |
+Select-Object -ExpandProperty FilePathRule |
+Format-Table Name, Action, UserOrGroupSid
+
+Write-Host "`n=== Recent AppLocker Events ===" -ForegroundColor Cyan
+Get-WinEvent -LogName "Microsoft-Windows-AppLocker/EXE and DLL" -MaxEvents 10 -ErrorAction SilentlyContinue |
+Format-List TimeCreated, Id, Message
+
+secpol.msc
 
 
+Start-Service AppIDSvc
 gpupdate /force
 
-# محاولة تشغيل الملف
-C:\Lab3\TrustMe.exe
+Get-Service AppIDSvc
 
-# التحقق من سجلات AppLocker (البحث عن Event ID 8004)
-Get-WinEvent -LogName "Microsoft-Windows-AppLocker/EXE and DLL" -MaxEvents 10 | Where-Object {$_.Id -eq 8004} | Format-List TimeCreated, Id, Message
+[xml]$policy = Get-AppLockerPolicy -Effective -Xml
 
-# إعادة تشغيل خدمة Application Identity
-Restart-Service AppIDSvc
-
-
-$action = New-ScheduledTaskAction -Execute "C:\Lab3\TrustMe.exe"
-$principal = New-ScheduledTaskPrincipal -UserId "labuser" -LogonType Password
-Register-ScheduledTask -TaskName "TestAppLocker" -Action $action -Principal $principal
-Start-ScheduledTask -TaskName "TestAppLocker"
-    
-```
+$policy.AppLockerPolicy.RuleCollection |
+Format-Table Type, EnforcementMode
 
 
 
- chatgpt
-    
-    
-    
-    ```
-$action = New-ScheduledTaskAction -Execute "C:\Lab3\TrustMe.exe"
-$principal = New-ScheduledTaskPrincipal -UserId "labuser" -LogonType Password
-Register-ScheduledTask -TaskName "TestAppLocker" -Action $action -Principal $principal
-Start-ScheduledTask -TaskName "TestAppLocker"
+Get-AppLockerPolicy -Effective |
+Test-AppLockerPolicy -Path "C:\Lab3\TrustMe.exe" -User (whoami)
 
+
+Copy-Item "C:\Windows\System32\whoami.exe" "C:\Lab3\AppLockerTest.exe" -Force
+
+
+& "C:\Lab3\AppLockerTest.exe"
+
+explorer.exe C:\Lab3
+
+Get-WinEvent -FilterHashtable @{
+    LogName = "Microsoft-Windows-AppLocker/EXE and DLL"
+    ID = 8004
+} -MaxEvents 10 -ErrorAction SilentlyContinue |
+Format-List TimeCreated, Id, Message
 
 
 
