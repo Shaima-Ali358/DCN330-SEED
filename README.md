@@ -1,67 +1,64 @@
         
 ```
-Write-Host "`n=== Windows Edition ===" -ForegroundColor Cyan
-DISM.exe /Online /Get-CurrentEdition
+New-Item -ItemType Directory -Path C:\Lab3 -Force
 
-Write-Host "`n=== Domain Status ===" -ForegroundColor Cyan
-Get-CimInstance Win32_ComputerSystem |
-Select-Object Name, Domain, PartOfDomain
+Get-AppLockerPolicy -Local -Xml |
+Set-Content C:\Lab3\AppLocker-Backup.xml -Encoding UTF8
 
-Write-Host "`n=== Application Identity ===" -ForegroundColor Cyan
-Get-Service AppIDSvc
-
-Write-Host "`n=== Local AppLocker Policy ===" -ForegroundColor Cyan
 [xml]$local = Get-AppLockerPolicy -Local -Xml
+[xml]$effective = Get-AppLockerPolicy -Effective -Xml
+
+Write-Host "LOCAL POLICY" -ForegroundColor Cyan
 $local.AppLockerPolicy.RuleCollection |
 Format-Table Type, EnforcementMode
 
-Write-Host "`n=== Effective AppLocker Policy ===" -ForegroundColor Cyan
-[xml]$effective = Get-AppLockerPolicy -Effective -Xml
+Write-Host "EFFECTIVE POLICY" -ForegroundColor Cyan
 $effective.AppLockerPolicy.RuleCollection |
 Format-Table Type, EnforcementMode
 
-Write-Host "`n=== Executable Rules ===" -ForegroundColor Cyan
-$effective.AppLockerPolicy.RuleCollection |
-Where-Object {$_.Type -eq "Exe"} |
-Select-Object -ExpandProperty FilePathRule |
-Format-Table Name, Action, UserOrGroupSid
 
-Write-Host "`n=== Recent AppLocker Events ===" -ForegroundColor Cyan
-Get-WinEvent -LogName "Microsoft-Windows-AppLocker/EXE and DLL" -MaxEvents 10 -ErrorAction SilentlyContinue |
-Format-List TimeCreated, Id, Message
 
-secpol.msc
+[xml]$policy = Get-AppLockerPolicy -Local -Xml
 
+foreach ($rule in $policy.AppLockerPolicy.RuleCollection) {
+    if ($rule.Type -in @("Exe","Msi","Script","Appx")) {
+        $rule.SetAttribute("EnforcementMode","Enabled")
+    }
+}
+
+$policy.Save("C:\Lab3\AppLocker-Enforced.xml")
+
+Set-AppLockerPolicy -XmlPolicy "C:\Lab3\AppLocker-Enforced.xml"
 
 Start-Service AppIDSvc
+
 gpupdate /force
 
-Get-Service AppIDSvc
 
 [xml]$policy = Get-AppLockerPolicy -Effective -Xml
 
 $policy.AppLockerPolicy.RuleCollection |
 Format-Table Type, EnforcementMode
 
+Get-Service AppIDSvc
 
+secpol.msc
+
+gpupdate /force
 
 Get-AppLockerPolicy -Effective |
-Test-AppLockerPolicy -Path "C:\Lab3\TrustMe.exe" -User (whoami)
-
-
-Copy-Item "C:\Windows\System32\whoami.exe" "C:\Lab3\AppLockerTest.exe" -Force
-
+Test-AppLockerPolicy -Path "C:\Lab3\TrustMe.exe" -User "CLIENT01\labuser"
 
 & "C:\Lab3\AppLockerTest.exe"
 
 explorer.exe C:\Lab3
 
+
 Get-WinEvent -FilterHashtable @{
     LogName = "Microsoft-Windows-AppLocker/EXE and DLL"
     ID = 8004
-} -MaxEvents 10 -ErrorAction SilentlyContinue |
+    StartTime = (Get-Date).AddMinutes(-15)
+} -ErrorAction SilentlyContinue |
 Format-List TimeCreated, Id, Message
-
-
 
 ```
