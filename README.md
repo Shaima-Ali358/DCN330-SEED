@@ -7,12 +7,19 @@ New-ItemProperty -Path "HKCU:\Software\SPR320_Attack" -Name "MaliciousStartup" -
 
 Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Sysmon/Operational"; ID=12,13} -MaxEvents 5 | Format-List TimeCreated, Id, Message
 
-Set-Content -Path C:\Temp\Evidence.txt -Value "Secret Data"
-Remove-Item -Path C:\Temp\Evidence.txt -Force
+📸 الصورة 2: صوري النتيجة (ستظهر رسالة Event ID 26 تفيد بحذف الملف).
 
+الهجوم الثالث: استعلام DNS (Command & Control)
+(الهدف: إثبات أن Sysmon يلتقط محاولات الاتصال بسيرفرات خارجية).
 
-Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Sysmon/Operational"; ID=26} -MaxEvents 5 | Format-List TimeCreated, Id, Message
+انسخي هذا الأمر:
 
+powershell
+Resolve-DnsName google.com
+الأمر لرؤية سجل Sysmon:
+
+powershell
+Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Sysmon/Operational"; ID=22} -MaxEvents 5 | Format-List TimeCreated, Id, Message
 
 
 🔴 Part 6: التفاعل بين AppLocker و Sysmon
