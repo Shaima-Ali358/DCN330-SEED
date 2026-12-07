@@ -1,3 +1,5 @@
+data_stream.dataset : "windows.sysmon_operational" and winlog.event_id : 1 and process.name : ("ipconfig.exe" or "arp.exe" or "nbtstat.exe" or "netsh.exe")
+
 ```
 Get-Service Sysmon* -ErrorAction SilentlyContinue
 
