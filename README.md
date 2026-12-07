@@ -39,4 +39,16 @@ data_stream.dataset : "windows.sysmon_operational" and winlog.event_id : 1
 
 
 
+
+process.name
+process.command_line
+- winlog.event_id
+kibana.alert.workflow_status
+source.ip
+
+destination.ip
+
+message
+
+
 ```
