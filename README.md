@@ -351,8 +351,9 @@ Critical AD Modifications
 
 
 2. About rule
-الإعداد	القيمة
-Name:	Multiple Failed Login Attempts
+
+
+Name Multiple Failed Login Attempts
 
 
 Description	Detects multiple failed login attempts for the same user.
