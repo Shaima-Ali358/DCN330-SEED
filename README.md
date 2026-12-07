@@ -1,3 +1,7 @@
+winlog.channel: "Security" and winlog.event_id: 4720
+
+
+
 IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
 
 Install-AtomicsFolder -noPayloads -Force
