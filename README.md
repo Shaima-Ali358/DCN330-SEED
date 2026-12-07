@@ -96,6 +96,17 @@ Get-Command Invoke-AtomicTest
 
 
 
+New-Item -ItemType Directory -Path "C:\AtomicRedTeam\atomics\T1016" -Force
+
+Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/T1016/T1016.yaml" -OutFile "C:\AtomicRedTeam\atomics\T1016\T1016.yaml"
+
+Invoke-AtomicTest T1016 -ShowDetailsBrief -PathToAtomicsFolder "C:\AtomicRedTeam\atomics"
+
+Get-Date
+ipconfig /all
+
+
+
 ```
 Get-ExecutionPolicy -List
 
