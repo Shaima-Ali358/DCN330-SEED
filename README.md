@@ -22,10 +22,14 @@ https://github.com/redcanaryco/atomic-red-team?utm_source=chatgpt.com
 https://github.com/redcanaryco/atomic-red-team
 
 ```
-Get-Service Sysmon*
-Get-Service Elastic*
-Get-Command Invoke-AtomicTest
-Get-ExecutionPolicy -List
+Set-MpPreference -DisableRealtimeMonitoring $true
+
+Set-MpPreference -DisableBehaviorMonitoring $true
+Set-MpPreference -DisableIOAVProtection $true
+Set-MpPreference -DisableScriptScanning $true
+
+Set-MpPreference -DisableRealtimeMonitoring $false
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
 Get-WinEvent -LogName Security -MaxEvents 5 |
