@@ -107,6 +107,13 @@ ipconfig /all
 
 
 
+
+Invoke-AtomicTest T1016 -TestNumbers 1 -ShowDetails -PathToAtomicsFolder "C:\AtomicRedTeam\atomics"
+
+Invoke-AtomicTest T1016 -TestNumbers 1 -PathToAtomicsFolder "C:\AtomicRedTeam\atomics"
+
+
+
 ```
 Get-ExecutionPolicy -List
 
