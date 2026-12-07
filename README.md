@@ -48,6 +48,12 @@ source.ip
 
 destination.ip
 
+
+$PSVersionTable.PSVersion
+Get-PSDrive C
+Test-Path C:\AtomicRedTeam
+Get-Module -ListAvailable Invoke-AtomicRedTeam
+
 message
 
 
