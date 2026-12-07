@@ -6,7 +6,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Form
 
 (Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
 
-winlog.event_id: 4720
+https://github.com/redcanaryco/atomic-red-team?utm_source=chatgpt.com
 
 https://github.com/redcanaryco/atomic-red-team
 
