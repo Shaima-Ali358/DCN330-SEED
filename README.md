@@ -31,4 +31,12 @@ notepad.exe
 calc.exe
 New-Item -Path "$env:TEMP\Lab4-Test.txt" -ItemType File -Force
 
+
+
+data_stream.dataset : "windows.sysmon_operational"
+
+data_stream.dataset : "windows.sysmon_operational" and winlog.event_id : 1
+
+
+
 ```
