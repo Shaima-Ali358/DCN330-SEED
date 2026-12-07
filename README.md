@@ -37,8 +37,21 @@ event.code: "4625"
 
 event.code: ("4624" or "4625") and winlog.event_data.TargetUserName: "LabAttack"
 
+\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+auditpol /get /subcategory:"Logon"
+auditpol /get /subcategory:"User Account Management"
+auditpol /get /subcategory:"Security Group Management"
 
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720,4625} -MaxEvents 10 | Format-List TimeCreated, Id, Message
+
+runas /user:SPR320\LabAttack cmd.exe
+
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4625} -MaxEvents 3 | Format-List TimeCreated, Id, Message
+
+winlog.event_id: 4625
+
+winlog.event_id: 4720
 ```
 
 تمام، إضافة المستخدم للمجموعة نجحت، وElastic سجل العملية فعلاً بـ **Event ID 4728**.
