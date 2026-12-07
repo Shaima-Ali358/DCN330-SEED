@@ -352,10 +352,15 @@ Critical AD Modifications
 
 2. About rule
 الإعداد	القيمة
-Name	Multiple Failed Login Attempts
+Name:	Multiple Failed Login Attempts
+
+
 Description	Detects multiple failed login attempts for the same user.
+
 Severity	Medium
+
 Risk score	47
+
 Tags	SPR320, Lab4, Authentication
 
 اضغطي Continue.
