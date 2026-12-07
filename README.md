@@ -64,4 +64,13 @@ Get-Module -ListAvailable Invoke-AtomicRedTeam
 
 Test-Path C:\AtomicRedTeam\atomics
 
+Get-ChildItem "$env:USERPROFILE\Downloads\invoke-atomicredteam-master" -Recurse -Filter "Invoke-AtomicRedTeam.psd1"
+
+$module = Get-ChildItem "$env:USERPROFILE\Downloads\invoke-atomicredteam-master" -Recurse -Filter "Invoke-AtomicRedTeam.psd1" | Select-Object -First 1
+
+
+Import-Module $module.FullName
+
+Get-Command Invoke-AtomicTest
+
 ```
