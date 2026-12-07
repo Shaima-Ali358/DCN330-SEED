@@ -1,3 +1,8 @@
+winlog.channel: "Security" and winlog.event_id: 4720
+
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated,Id,Message
+
+(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
 
 (Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
 
