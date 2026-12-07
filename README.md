@@ -73,4 +73,16 @@ Import-Module $module.FullName
 
 Get-Command Invoke-AtomicTest
 
+
+
+
+Install-Module -Name powershell-yaml -Scope CurrentUser
+
+Import-Module powershell-yaml
+
+
+Import-Module $module.FullName
+
+Get-Command Invoke-AtomicTest
+
 ```
