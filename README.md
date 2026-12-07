@@ -1,5 +1,7 @@
 
-event.code: "4625" and user.name: "LabAttack"
+(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
+
+winlog.event_id: 4720
 
 https://github.com/redcanaryco/atomic-red-team
 
