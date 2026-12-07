@@ -86,3 +86,6 @@ Import-Module $module.FullName
 Get-Command Invoke-AtomicTest
 
 ```
+Get-ExecutionPolicy -List
+
+Get-AuthenticodeSignature (Join-Path $module.DirectoryName "Private\AtomicClassSchema.ps1")
