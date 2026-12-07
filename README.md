@@ -341,4 +341,25 @@ Critical AD Modifications
 
 اخترت Last 24 hours للـ Dashboard حتى ما تختفي الأحداث اللي سويناها قبل ساعة. كذلك إذا بعض الرسومات طلعت No data، لا تعتبرينها مكتملة قبل التحقق من السجلات.
 
-نفذي هذه الدفعة كلها، وإذا واجهتي مشكلة في خطوة، كملي الخطوات المستقلة عنها عشان ما نضيع وقت.
+نفذي هذه الدفعة كلها، وإذا واجهتي مشكلة في خطوة، كملي الخطوات المستقلة عنها عشان ما نضيع وقت
+
+
+
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
+2. About rule
+الإعداد	القيمة
+Name	Multiple Failed Login Attempts
+Description	Detects multiple failed login attempts for the same user.
+Severity	Medium
+Risk score	47
+Tags	SPR320, Lab4, Authentication
+
+اضغطي Continue.
+3. Schedule rule
+الإعداد	القيمة
+Runs every	1 minute
+Additional look-back time	5 minutes
