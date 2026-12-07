@@ -29,6 +29,14 @@ data_stream.dataset: "windows.sysmon_operational" and winlog.event_id: 1
 
 data_stream.dataset: "windows.sysmon_operational" and winlog.event_id: 3
 
+|||||||||
+
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated, Id, Message
+
+event.code: "4625"
+
+event.code: ("4624" or "4625") and winlog.event_data.TargetUserName: "LabAttack"
+
 
 
 ```
