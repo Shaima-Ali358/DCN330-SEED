@@ -19,6 +19,7 @@ ipconfig
 calc.exe
 
 
-
+Clear-Host
+Get-Service Sysmon*
 
 ```
