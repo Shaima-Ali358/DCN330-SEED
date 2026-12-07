@@ -85,6 +85,17 @@ Import-Module $module.FullName
 
 Get-Command Invoke-AtomicTest
 
+
+
+||||||||||||||||||||||||||||||
+
+Install-Module -Name invoke-atomicredteam,powershell-yaml -Scope CurrentUser
+
+Import-Module Invoke-AtomicRedTeam
+Get-Command Invoke-AtomicTest
+
+
+
 ```
 Get-ExecutionPolicy -List
 
