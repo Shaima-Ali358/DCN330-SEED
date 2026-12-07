@@ -52,6 +52,10 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4625} -MaxEvents 3 | Form
 winlog.event_id: 4625
 
 winlog.event_id: 4720
+
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4625} -MaxEvents 3 | Format-List TimeCreated, Id, Message
+
+Get-ADUser -Identity LabAttack -Properties Enabled,PasswordLastSet | Select-Object Name,Enabled,PasswordLastSet
 ```
 
 تمام، إضافة المستخدم للمجموعة نجحت، وElastic سجل العملية فعلاً بـ **Event ID 4728**.
