@@ -1,38 +1,20 @@
 winlog.channel: "Security" and winlog.event_id: 4720
 
 
+New-ADUser -Name "Lab4AuditTest" -SamAccountName "Lab4AuditTest" -Enabled $false
 
-IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 1 | Format-List TimeCreated,Id,Message
 
-Install-AtomicsFolder -noPayloads -Force
+winlog.event_id: 4720
 
-(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
-
-(Get-ChildItem "C:\AtomicRedTeam\atomics" -Recurse -Filter *.yaml).Count
-
-Get-Command Invoke-AtomicTest
-
-Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated,Id,Message
-winlog.channel: "Security" and winlog.event_id: 4720
-
-Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated,Id,Message
-
-(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
-
-(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
-
-https://github.com/redcanaryco/atomic-red-team?utm_source=chatgpt.com
-
-https://github.com/redcanaryco/atomic-red-team
-
-```
-Set-MpPreference -DisableRealtimeMonitoring $true
-
-Set-MpPreference -DisableBehaviorMonitoring $true
-Set-MpPreference -DisableIOAVProtection $true
-Set-MpPreference -DisableScriptScanning $true
 
 Set-MpPreference -DisableRealtimeMonitoring $false
+Set-MpPreference -DisableIOAVProtection $false
+Set-MpPreference -DisableScriptScanning $false
+
+Set-MpPreference -DisableRealtimeMonitoring $false
+
+Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
