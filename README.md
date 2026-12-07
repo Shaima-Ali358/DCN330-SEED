@@ -1,3 +1,14 @@
+IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+
+Install-AtomicsFolder -noPayloads -Force
+
+(Get-ChildItem "C:\AtomicRedTeam\atomics" -Directory).Count
+
+(Get-ChildItem "C:\AtomicRedTeam\atomics" -Recurse -Filter *.yaml).Count
+
+Get-Command Invoke-AtomicTest
+
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated,Id,Message
 winlog.channel: "Security" and winlog.event_id: 4720
 
 Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4720} -MaxEvents 5 | Format-List TimeCreated,Id,Message
