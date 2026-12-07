@@ -22,4 +22,13 @@ calc.exe
 Clear-Host
 Get-Service Sysmon*
 
+
+
+whoami
+hostname
+ipconfig
+notepad.exe
+calc.exe
+New-Item -Path "$env:TEMP\Lab4-Test.txt" -ItemType File -Force
+
 ```
