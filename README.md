@@ -57,4 +57,11 @@ Get-Module -ListAvailable Invoke-AtomicRedTeam
 message
 
 
+
+
+
+Get-Module -ListAvailable Invoke-AtomicRedTeam
+
+Test-Path C:\AtomicRedTeam\atomics
+
 ```
