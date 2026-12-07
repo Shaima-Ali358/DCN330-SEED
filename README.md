@@ -1,3 +1,6 @@
+
+event.code: "4625" and user.name: "LabAttack"
+
 https://github.com/redcanaryco/atomic-red-team
 
 ```
