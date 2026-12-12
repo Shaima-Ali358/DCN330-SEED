@@ -1,3 +1,22 @@
+```
+$url = "https://github.com/SpecterOps/SharpHound/releases/download/v2.18.0/SharpHound_v2.18.0_windows_x86.zip"
+$out = "C:\Tools\SharpHound.zip"
+$dest = "C:\Tools\SharpHound"
+
+New-Item -ItemType Directory -Force -Path "C:\Tools" | Out-Null
+Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+Expand-Archive -Path $out -DestinationPath $dest -Force
+
+Add-MpPreference -ExclusionPath "C:\Tools"
+
+dir C:\Tools\SharpHound\SharpHound.exe
+
+cd C:\Tools\SharpHound
+.\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+
+
+
+```
 
 ```
 hostname
