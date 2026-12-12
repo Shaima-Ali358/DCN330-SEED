@@ -52,7 +52,7 @@ cd C:\Tools\SharpHound
 cd C:\Tools\SharpHound
 .\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --LdapUsername "SPR320\Administrator" --LdapPassword "shimtoa2024!" --zipfilename spr320_lab5_data.zip
 
-
+runas /user:SPR320\Administrator "C:\Tools\SharpHound\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --zipfilename spr320_lab5_data.zip"
 ```
 
 
