@@ -173,6 +173,195 @@ docker ps
 
 سجلي الدخول باستخدام:
 
+
+
+
+
+
+
+
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+تمام، بنعتمد **Ubuntu 24.04 VM** بشكل نهائي، وبنمشي بدفعات كبيرة بدون ما نتخطى أجزاء اللاب. وبحدد لك متى تحتاجين Screenshot ومتى ما تحتاجين.
+
+كل الأوامر التالية داخل **Ubuntu Terminal**، وليس Windows Server أو اللابتوب الأساسي.
+
+# **Part 2 — Docker and BloodHound CE Setup**
+
+## **Step 1: Verify Ubuntu Environment**
+
+نفذي الأوامر التالية:
+
+```
+lsb_release -a
+free -h
+df -h /
+nproc
+```
+
+المواصفات المستهدفة لتشغيل BloodHound:
+
+| Resource        | Recommended      |
+| --------------- | ---------------- |
+| RAM             | 8 GB             |
+| CPU             | 4 cores          |
+| Free disk space | 10 GB على الأقل  |
+| OS              | Ubuntu 24.04 LTS |
+
+📸 ما يحتاج تصوير.
+
+## **Step 2: Update Ubuntu**
+
+```
+sudo apt update
+```
+
+ثم ثبتي الحزم الأساسية:
+
+```
+sudo apt install -y ca-certificates curl unzip
+```
+
+## **Step 3: Install Docker Engine**
+
+بنستخدم Docker Engine بدلاً من Docker Desktop، عشان ما نحتاج WSL أو Nested Virtualization.
+
+نفذي كل مجموعة أوامر بالترتيب.
+
+**إضافة مفتاح Docker الرسمي:**
+
+```
+sudo install -m 0755 -d /etc/apt/keyrings
+```
+
+```
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+```
+
+```
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+**إضافة Docker Repository:**
+
+```
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+```
+sudo apt update
+```
+
+**تثبيت Docker والحزم المطلوبة:**
+
+```
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+## **Step 4: Start and Verify Docker**
+
+```
+sudo systemctl enable --now docker
+```
+
+```
+sudo systemctl status docker --no-pager
+```
+
+المفروض يظهر `active (running)`.
+
+بعدها اختبري Docker:
+
+```
+sudo docker run hello-world
+```
+
+ثم نفذي:
+
+```
+clear
+docker --version
+docker compose version
+sudo docker ps
+```
+
+📸 **Screenshot 5 — مهمة**
+
+**Figure 5: Successful Docker Engine Installation and Verification on Ubuntu**
+
+هذي الصورة بتستبدل صورة Docker اللي أخذناها على اللابتوب.
+
+## **Step 5: BloodHound Community Edition**
+
+استخدمي [دليل BloodHound CE الرسمي](https://bloodhound.specterops.io/get-started/quickstart/community-edition-quickstart?utm_source=chatgpt.com)، واختاري تعليمات Linux من قسم Installation.
+
+ملفات الإصدار موجودة في [BloodHound CLI Releases](https://github.com/SpecterOps/bloodhound-cli/releases?utm_source=chatgpt.com).
+
+تقدرين تتأكدين من معمارية Ubuntu بالأمر:
+
+```
+uname -m
+```
+
+إذا ظهر `x86_64`، فالنسخة المناسبة هي Linux AMD64.
+
+خلي تثبيت الأداة داخل الـVM المعزولة، ولا تتجاوزين أي تحذير أمني يظهر أثناء التحميل.
+
+## **Step 6: Verify BloodHound Installation**
+
+بعد اكتمال التثبيت، تحققي من حالة الـContainers:
+
+```
+sudo docker ps
+```
+
+📸 **Screenshot 6 — مهمة**
+
+**Figure 6: BloodHound CE Installation and Running Docker Containers**
+
+## **Step 7: BloodHound Dashboard**
+
+افتحي Firefox داخل Ubuntu واستخدمي عنوان الواجهة المحلية الموضح في دليل التثبيت.
+
+بعد تسجيل الدخول، صوري الواجهة الرئيسية بدون إظهار بيانات الدخول.
+
+📸 **Screenshot 7 — مهمة**
+
+**Figure 7: BloodHound Community Edition Dashboard**
+
+## **خطة اللاب كاملة**
+
+## **3 / 11**
+
+المراحل المكتملة
+
+Active Directory Verification
+
+BadBlood Verification
+
+Basic System Enumeration
+
+Docker Engine Installation on Ubuntu
+
+BloodHound CE Installation
+
+BloodHound Dashboard
+
+Active Directory Data Collection
+
+Data Ingestion
+
+Active Directory Relationship Analysis
+
+Security Risk and Attack Path Analysis
+
+Summary and Reflection
+
+**مهم:** Ubuntu ما يحتاج ينضم للدومين. اختيار Ubuntu هدفه حل مشكلة توافق Docker، وليس تغيير بيئة Active Directory أو إضافة متطلبات جديدة للاب.
+
+باقي ما تأكدنا من موارد Ubuntu عندك، ولا من نجاح تثبيت BloodHound عليه. احتفظي بكل الصور السابقة من Figure 1 إلى Figure 4، ونكمل عليها بدون إعادة الشغل.
 - Username: `admin`
 - Password: الباسورد المؤقت اللي ظهر لك.
 
