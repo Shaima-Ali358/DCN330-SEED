@@ -1,4 +1,40 @@
 ```
+Get-ChildItem -Path C:\Tools -Recurse -Filter *.exe
+
+
+# 1. مسح المجلد القديم لضمان النظافة
+Remove-Item -Path "C:\Tools\SharpHound" -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path "C:\Tools\SharpHound" | Out-Null
+
+# 2. تحميل ملف الـ ZIP الصحيح
+$url = "https://github.com/SpecterOps/SharpHound/releases/download/v2.18.0/SharpHound_v2.18.0_windows_x86.zip"
+$zip = "C:\Tools\SharpHound\sharp.zip"
+Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+
+# 3. فك الضغط
+Expand-Archive -Path $zip -DestinationPath "C:\Tools\SharpHound" -Force
+
+# 4. البحث عن ملف الـ exe وطباعة مساره الحقيقي
+$exe = Get-ChildItem -Path "C:\Tools\SharpHound" -Recurse -Filter "SharpHound.exe" | Select-Object -First 1
+Write-Host "Found SharpHound at: $($exe.FullName)" -ForegroundColor Green
+
+
+
+
+Set-Location -Path "C:\Tools\SharpHound"  # ادخل للمجلد
+Unblock-File -Path ".\SharpHound.exe"     # إزالة الحظر
+.\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+
+
+```
+
+
+
+
+
+
+
+```
 $url = "https://github.com/SpecterOps/SharpHound/releases/download/v2.18.0/SharpHound_v2.18.0_windows_x86.zip"
 $out = "C:\Tools\SharpHound.zip"
 $dest = "C:\Tools\SharpHound"
