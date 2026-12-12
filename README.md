@@ -46,4 +46,13 @@ cd C:\Tools\SharpHound
 ```
 
 
+
+```
+$url = "https://github.com/SpecterOps/SharpHound/releases/download/v2.18.0/SharpHound_v2.18.0_windows_x86.zip"
+Invoke-WebRequest -Uri $url -OutFile "C:\Tools\SharpHound.zip" -UseBasicParsing
+
+Expand-Archive -Path "C:\Tools\SharpHound.zip" -DestinationPath "C:\Tools\SharpHound" -Force
+```
+
+
 https://github.com/SpecterOps/SharpHound/releases
