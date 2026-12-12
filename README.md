@@ -18,6 +18,19 @@ LIMIT 5
 
 MATCH p=(n)-[:GenericAll]->(m) RETURN p LIMIT 10
 ```
+Import-Module ActiveDirectory
+
+Get-ADDomain | Select-Object DNSRoot,NetBIOSName
+
+(Get-ADUser -Filter *).Count
+
+(Get-ADGroup -Filter *).Count
+
+(Get-ADComputer -Filter *).Count
+
+dsa.msc
+
+
 
 sudo systemctl start docker
 sudo docker start bloodhound-app-db-1
