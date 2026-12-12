@@ -22,6 +22,18 @@ Test-Path C:\Tools\SharpHound\SharpHound.exe
 
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
+
+
+
+Unblock-File -Path C:\Tools\SharpHound\SharpHound.exe
+Get-Command C:\Tools\SharpHound\SharpHound.exe -ErrorAction SilentlyContinue
+
+C:\Tools\SharpHound\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+C:\Tools\SharpHound\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+Import-Module .\SharpHound.ps1
+Invoke-BloodHound -CollectionMethod All -ZipFileName spr320_lab5_data.zip
+
 ```
 
 ```
