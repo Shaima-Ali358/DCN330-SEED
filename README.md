@@ -8,6 +8,19 @@
 sudo systemctl start docker
 sudo systemctl status docker --no-pager
 ```
+```
+sudo usermod -aG docker "$USER"
+newgrp docker
+
+groups
+docker ps
+docker compose version
+
+docker ps
+docker compose ls
+```
+
+
 
 ### **2. تحققي من الصلاحيات**
 
