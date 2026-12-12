@@ -1,3 +1,4 @@
+dir C:\*spr320_lab5_data.zip /s
 ```
 Get-ChildItem -Path C:\Tools -Recurse -Filter *.exe
 
