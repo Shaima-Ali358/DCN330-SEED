@@ -1,6 +1,22 @@
 MATCH (u:User {hasspn:true, enabled:true})
 RETURN u.name, u.displayname, u.hasspn
 LIMIT 20
+
+
+
+MATCH (u:User) RETURN u.name LIMIT 10
+
+
+
+MATCH p=shortestPath((u:User {enabled:true})-[*1..]->(g:Group))
+WHERE g.name CONTAINS "DOMAIN ADMINS"
+RETURN p
+LIMIT 5
+
+
+
+
+MATCH p=(n)-[:GenericAll]->(m) RETURN p LIMIT 10
 ```
 
 sudo systemctl start docker
