@@ -39,6 +39,15 @@ cd C:\Tools\SharpHound
 .\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --zipfilename spr320_lab5_data.zip
 
 
+
+
+cd C:\Tools\SharpHound
+.\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --LdapUsername "SPR320\Administrator" --LdapPassword "كلمة_المرور_الخاصة_بك" --zipfilename spr320_lab5_data.zip
+
+cd C:\Tools\SharpHound
+.\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --zipfilename spr320_lab5_data.zip
+
+
 ```
 
 
