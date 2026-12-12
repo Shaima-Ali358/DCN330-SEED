@@ -371,47 +371,93 @@ Summary and Reflection
 
 ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 
+فهمتك، تبغين دفعة كاملة من التعليمات مع الأوامر والتصوير، مو كل شوي أعطيك أمر وأنتظر النتيجة. بنمشي على مراحل كاملة، وإذا واجهك خطأ توقفي عنده فقط.
 
-إي الحين حملتي النسخة الصحيحة **AMD64** وفكيتي الضغط بنجاح.
+# **Part 2: BloodHound CE Setup**
 
-### **Step 6: التحقق من ملفات BloodHound**
+كل هذا الجزء داخل **Ubuntu 24.04 VM**.
 
-داخل Ubuntu Terminal نفذي:
+## **Step 6: Verify the downloaded files**
+
+نفذي:
 
 ```
 cd ~/Downloads/bloodhound-cli-linux-amd64
-ls -lh
-```
-
-ثم تحققي من معمارية الملف:
-
-```
+ls -lah
 file bloodhound-cli
 ```
 
-المفروض يظهر `x86-64` ضمن النتيجة.
+تأكدي أن الملف موجود ومعماريته `x86-64`.
 
-### **Step 7: BloodHound CE Installation**
-
-اتبعي أوامر التثبيت الخاصة بـLinux في [الدليل الرسمي](https://bloodhound.specterops.io/get-started/quickstart/community-edition-quickstart?utm_source=chatgpt.com#installation).
-
-بعد اكتمال التثبيت تحققي من الـContainers:
+## **Step 7: Check Docker and system resources**
 
 ```
+sudo systemctl status docker --no-pager
 sudo docker ps
+free -h
+df -h /
+nproc
+```
+
+تأكدي أن Docker شغال وأن عندك مساحة ورام كافية.
+
+## **Step 8: Install BloodHound CE**
+
+كملي قسم Linux Installation من [دليل BloodHound CE الرسمي](https://bloodhound.specterops.io/get-started/quickstart/community-edition-quickstart?utm_source=chatgpt.com).
+
+انتظري انتهاء تحميل الـDocker Images، واحتفظي ببيانات الدخول المؤقتة بشكل آمن.
+
+## **Step 9: Verify the containers**
+
+```
+clear
+sudo docker ps
+sudo docker compose ls
 ```
 
 📸 **Figure 6: BloodHound CE Installation and Running Docker Containers**
 
-### **Step 8: Dashboard**
+صوري النتائج بعد ظهور الـContainers بحالة تشغيل ناجحة.
 
-بعد نجاح التثبيت، افتحي Firefox داخل Ubuntu وروحي إلى:
+## **Step 10: Access BloodHound**
+
+افتحي Firefox داخل Ubuntu:
 
 [http://localhost:8080/ui/login](http://localhost:8080/ui/login?utm_source=chatgpt.com)
 
+سجلي الدخول وغيري الباسورد المؤقت إذا طلب منك.
+
 📸 **Figure 7: BloodHound Community Edition Dashboard**
 
-صوري الواجهة بعد تسجيل الدخول، بدون إظهار الباسورد.
+## **Step 11: Explore the interface**
 
-**كل الخطوات هذي داخل Ubuntu.** ما نحتاج نغير أي شيء في DC01 أو CLIENT01. حالياً التحميل وفك الضغط تمّا، لكن التثبيت نفسه لسه ما تأكدنا منه.
-غيري الباسورد.
+تعرفي على الأقسام التالية:
+
+- Explore
+- Search
+- Pathfinding
+- Administration
+- Data Collection
+- File Ingest
+
+ما يحتاج تصورين كل قسم لحاله.
+
+# **Part 3: Active Directory Security Analysis**
+
+بعد تجهيز المنصة، بنغطي جميع الأجزاء التالية باستخدام بيانات اللاب المصرح بها، بدون تنفيذ استغلال فعلي للصلاحيات.
+
+| المرحلة                       | الصورة المطلوبة                                 |
+| ----------------------------- | ----------------------------------------------- |
+| مراجعة البيانات المستوردة     | Figure 8: Active Directory Data Ingestion       |
+| استعراض المستخدمين والمجموعات | Figure 9: Active Directory Objects              |
+| مراجعة المجموعات الإدارية     | Figure 10: Privileged Group Memberships         |
+| تحليل العلاقات والصلاحيات     | Figure 11: Active Directory Permission Analysis |
+| توثيق المخاطر الظاهرة         | Figure 12: Identified Security Risks            |
+| التوصيات الأمنية              | شرح كتابي                                       |
+| Summary and Reflection        | شرح كتابي                                       |
+
+في التحليل النهائي بنشرح كل نتيجة فعلية، وش تعني الصلاحيات الموجودة، وليش تعتبر خطراً، وكيف يمكن تقليل هذا الخطر.
+
+**ما راح نخترع نتائج أو نتخطى أجزاء مطلوبة في اللاب.** عدد الصور النهائي يعتمد على النتائج اللي تظهر فعلياً، وأسماء بعض أقسام BloodHound ممكن تختلف حسب الإصدار.
+
+ولا تحتاجين حالياً تعيدين أي خطوة على Windows Server أو Windows 11.
