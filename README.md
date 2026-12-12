@@ -9,15 +9,11 @@ sudo systemctl start docker
 sudo systemctl status docker --no-pager
 ```
 ```
-sudo usermod -aG docker "$USER"
-newgrp docker
+cd ~/Downloads/sharphound-v2.18.0
+ls -lh
 
-groups
-docker ps
-docker compose version
-
-docker ps
-docker compose ls
+cd ~/Downloads
+sha256sum sharphound-v2.18.0.zip
 ```
 
 
