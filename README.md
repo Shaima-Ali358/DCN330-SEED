@@ -16,6 +16,12 @@ cd C:\Tools\SharpHound
 
 
 
+
+C:\Tools\SharpHound\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+Test-Path C:\Tools\SharpHound\SharpHound.exe
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
 ```
 
 ```
