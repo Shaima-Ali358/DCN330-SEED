@@ -56,6 +56,8 @@ runas /user:SPR320\Administrator "C:\Tools\SharpHound\SharpHound.exe -c All -d s
 
 
 dir C:\Tools\SharpHound\*.zip
+
+dir C:\Users\Administrator\*.zip /s
 ```
 
 
