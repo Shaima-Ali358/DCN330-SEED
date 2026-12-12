@@ -1,5 +1,10 @@
+sudo docker ps -a
 
 
+sudo docker logs --tail 60 bloodhound-graph-db-1
+
+cd ~/Downloads/bloodhound-cli-linux-amd64
+./bloodhound-cli install
 ```
 sudo systemctl start docker
 sudo systemctl enable docker
