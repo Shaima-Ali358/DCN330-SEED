@@ -1,5 +1,35 @@
+المشكلة غالباً في **صلاحيات الوصول إلى Docker**، لأن `sudo docker ps` اشتغل معك سابقاً، لكن BloodHound ما قدر يتصل بمحرك Docker.
 
+### **1. تحققي من Docker**
 
+نفذي داخل Ubuntu:
+
+```
+sudo systemctl start docker
+sudo systemctl status docker --no-pager
+```
+
+### **2. تحققي من الصلاحيات**
+
+```
+docker ps
+sudo docker ps
+```
+
+إذا الأول أعطاك `Permission denied` والثاني اشتغل، فهذا يؤكد أن المشكلة في صلاحيات المستخدم، وليس في تثبيت Docker.
+
+### **3. تحققي من مجموعات المستخدم**
+
+```
+groups
+ls -l /var/run/docker.sock
+```
+
+أرسلي لي نتائج الأوامر. ما نحتاج نعيد تثبيت Docker أو تحميل BloodHound، ولا نحتاج نعطل أي حماية.
+
+📸 **ما يحتاج تصوير هذي الخطوات للتقرير.** نحتفظ بصورة Figure 5 السابقة، وننتظر نجاح التثبيت لأخذ Figure 6.
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 ### **Step 2: التأكد من الدومين وبيانات BadBlood**
 
 في **DC01** افتحي PowerShell as Administrator ونفذي:
