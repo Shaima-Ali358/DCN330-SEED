@@ -382,6 +382,7 @@ Summary and Reflection
 نفذي:
 
 ```
+./bloodhound-cli install
 cd ~/Downloads/bloodhound-cli-linux-amd64
 ls -lah
 file bloodhound-cli
