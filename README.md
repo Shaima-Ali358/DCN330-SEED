@@ -24,5 +24,26 @@ cd .\sharphound
 .\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
 ```
 
+```
+# 1. إنشاء مجلد الأداة
+New-Item -ItemType Directory -Force -Path "C:\Tools\SharpHound" | Out-Null
+
+# 2. الحصول على رابط التنزيل لأحدث إصدار تلقائياً وتنزيله (تصفية جميع ملفات .zip، دون افتراض اسم الملف)
+$release = Invoke-RestMethod -Uri "https://api.github.com/repos/SpecterOps/SharpHound/releases/latest"
+$asset = $release.assets | Where-Object { $_.name -like "*.zip" } | Select-Object -First 1
+Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "C:\Tools\SharpHound\SharpHound.zip"
+
+# 3. فك الضغط
+Expand-Archive -Path "C:\Tools\SharpHound\SharpHound.zip" -DestinationPath "C:\Tools\SharpHound" -Force
+
+
+dir C:\Tools\SharpHound\SharpHound.exe
+
+cd C:\Tools\SharpHound
+.\SharpHound.exe -c All --zipfilename spr320_lab5_data.zip
+
+(Invoke-RestMethod -Uri "https://api.github.com/repos/SpecterOps/SharpHound/releases/latest").assets.name
+```
+
 
 https://github.com/SpecterOps/SharpHound/releases
