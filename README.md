@@ -2,6 +2,8 @@ dir C:\*spr320_lab5_data.zip /s
 
 
 ```
+dir C:\Tools\SharpHound\spr320_lab5_data.zip
+
 copy C:\Windows\System32\20261212085137_spr320_lab5_data.zip C:\Tools\SharpHound\spr320_lab5_data.zip
 
 
