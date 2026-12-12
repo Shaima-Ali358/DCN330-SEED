@@ -35,6 +35,10 @@ nltest /dsgetdc:spr320.test
 Test-NetConnection -ComputerName DC01.spr320.test -Port 389
 
 
+cd C:\Tools\SharpHound
+.\SharpHound.exe -c All -d spr320.test --DomainController DC01.spr320.test --zipfilename spr320_lab5_data.zip
+
+
 ```
 
 
