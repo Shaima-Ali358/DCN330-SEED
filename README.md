@@ -1,10 +1,6 @@
-sudo docker ps -a
-
-
-sudo docker logs --tail 60 bloodhound-graph-db-1
-
-cd ~/Downloads/bloodhound-cli-linux-amd64
-./bloodhound-cli install
+MATCH (u:User {hasspn:true, enabled:true})
+RETURN u.name, u.displayname, u.hasspn
+LIMIT 20
 ```
 
 sudo systemctl start docker
