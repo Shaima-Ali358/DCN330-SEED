@@ -365,4 +365,53 @@ Summary and Reflection
 - Username: `admin`
 - Password: الباسورد المؤقت اللي ظهر لك.
 
+
+
+
+
+||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+
+إي الحين حملتي النسخة الصحيحة **AMD64** وفكيتي الضغط بنجاح.
+
+### **Step 6: التحقق من ملفات BloodHound**
+
+داخل Ubuntu Terminal نفذي:
+
+```
+cd ~/Downloads/bloodhound-cli-linux-amd64
+ls -lh
+```
+
+ثم تحققي من معمارية الملف:
+
+```
+file bloodhound-cli
+```
+
+المفروض يظهر `x86-64` ضمن النتيجة.
+
+### **Step 7: BloodHound CE Installation**
+
+اتبعي أوامر التثبيت الخاصة بـLinux في [الدليل الرسمي](https://bloodhound.specterops.io/get-started/quickstart/community-edition-quickstart?utm_source=chatgpt.com#installation).
+
+بعد اكتمال التثبيت تحققي من الـContainers:
+
+```
+sudo docker ps
+```
+
+📸 **Figure 6: BloodHound CE Installation and Running Docker Containers**
+
+### **Step 8: Dashboard**
+
+بعد نجاح التثبيت، افتحي Firefox داخل Ubuntu وروحي إلى:
+
+[http://localhost:8080/ui/login](http://localhost:8080/ui/login?utm_source=chatgpt.com)
+
+📸 **Figure 7: BloodHound Community Edition Dashboard**
+
+صوري الواجهة بعد تسجيل الدخول، بدون إظهار الباسورد.
+
+**كل الخطوات هذي داخل Ubuntu.** ما نحتاج نغير أي شيء في DC01 أو CLIENT01. حالياً التحميل وفك الضغط تمّا، لكن التثبيت نفسه لسه ما تأكدنا منه.
 غيري الباسورد.
