@@ -5,6 +5,8 @@
 في **DC01** افتحي PowerShell as Administrator ونفذي:
 
 ```
+wsl --install
+
 Import-Module ActiveDirectory
 Get-ADDomain | Select-Object DNSRoot,NetBIOSName
 ```
