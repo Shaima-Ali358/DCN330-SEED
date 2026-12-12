@@ -5,7 +5,11 @@
 في **DC01** افتحي PowerShell as Administrator ونفذي:
 
 ```
-wsl --install
+hostname
+docker --version
+docker compose version
+docker ps
+
 
 Import-Module ActiveDirectory
 Get-ADDomain | Select-Object DNSRoot,NetBIOSName
