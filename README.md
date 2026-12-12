@@ -6,6 +6,16 @@ sudo docker logs --tail 60 bloodhound-graph-db-1
 cd ~/Downloads/bloodhound-cli-linux-amd64
 ./bloodhound-cli install
 ```
+
+sudo systemctl start docker
+sudo docker start bloodhound-app-db-1
+sudo docker start bloodhound-graph-db-1
+
+sudo docker ps
+
+sudo docker start bloodhound-bloodhound-1
+
+
 sudo systemctl start docker
 sudo systemctl enable docker
 sudo systemctl status docker --no-pager
