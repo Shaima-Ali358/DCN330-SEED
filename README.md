@@ -1,3 +1,15 @@
+```
+sudo apt update
+sudo apt install python3 python3-pip -y
+
+sudo apt install pipx -y
+pipx ensurepath
+pipx install bloodhound
+
+bloodhound-python -u Administrator -p 'shimtoa2024!' -d spr320.test -ns 192.168.56.10 -c All
+```
+
+
 
 ```
 .\SharpHound.exe -c All --outputdirectory C:\Temp
