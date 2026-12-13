@@ -1,3 +1,10 @@
+gsettings set org.gnome.desktop.interface cursor-theme 'Yaru'
+
+
+gsettings set org.gnome.desktop.interface cursor-size 32
+
+
+
 ```
 sudo apt update
 sudo apt install python3 python3-pip -y
