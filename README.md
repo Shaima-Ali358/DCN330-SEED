@@ -1,4 +1,9 @@
 ```
+find ~ -name "docker-compose.yml"
+sudo docker compose up -d
+
+sudo docker ps
+
 zip bloodhound_data.zip *.json
 
 Invoke-AtomicTest -List
