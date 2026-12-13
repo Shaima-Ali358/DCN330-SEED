@@ -1,5 +1,31 @@
 ```
 source ~/.bashrc
+
+
+
+sudo nano /etc/netplan/50-cloud-init.yaml
+
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.56.20/24
+      routes:
+        - to: default
+          via: 192.168.56.1
+      nameservers:
+        addresses: [192.168.56.10]
+
+
+sudo netplan apply
+
+ping -c 3 192.168.56.10
+nslookup spr320.test 192.168.56.10
+
+
+bloodhound-python -u Administrator -p 'shimtoa2024!' -d spr320.test -ns 192.168.56.10 -c All --dns-timeout 10
 ```
 
 
