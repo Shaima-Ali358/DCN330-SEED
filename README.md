@@ -1,7 +1,14 @@
-gsettings set org.gnome.desktop.interface cursor-theme 'Yaru'
-
-
-gsettings set org.gnome.desktop.interface cursor-size 32
+```
+sudo mkdir -p /etc/X11/xorg.conf.d
+sudo nano /etc/X11/xorg.conf.d/99-swcursor.conf
+```
+```
+Section "Device"
+    Identifier "VirtualBox Graphics"
+    Driver "modesetting"
+    Option "SWcursor" "true"
+EndSection
+```
 
 
 
