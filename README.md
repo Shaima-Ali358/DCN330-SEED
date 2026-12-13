@@ -1,6 +1,10 @@
 ```
 sudo mkdir -p /etc/X11/xorg.conf.d
 sudo nano /etc/X11/xorg.conf.d/99-swcursor.conf
+
+systemctl status systemd-udevd --no-pager
+sudo journalctl -b -p err --no-pager -n 40
+ls -lh /var/crash/
 ```
 ```
 Section "Device"
