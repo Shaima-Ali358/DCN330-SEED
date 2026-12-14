@@ -4,7 +4,7 @@ event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-0
 event.code : 4625
 event.code : 4769
 ```
-
+host.name : "CLIENT01"
 
 ```
 Import-Module "C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1" -Force
