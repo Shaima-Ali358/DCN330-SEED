@@ -1,4 +1,12 @@
 ```
+event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
+
+event.code : 4625
+event.code : 4769
+```
+
+
+```
 Import-Module "C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1" -Force
 Invoke-AtomicTest T1003.006 -TestNumbers 1
 Invoke-AtomicTest T1558.003 -TestNumbers 1
