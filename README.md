@@ -9,6 +9,12 @@ Active Directory lab environment used for Assignment 3 to document security test
 ```
 
 https://sravectr.internal:8081
+
+Elastic Security - SIEM
+
+Used to collect and analyze Windows security logs and Sysmon events to identify suspicious activities in the SPR320 Active Directory lab.
+
+
 ## **الخطوة 4: تعديل ملف&#x20;**`.env`
 
 أنتِ الحين داخل Nano. هذه الإعدادات اللي بنخليها زي ما هي:
