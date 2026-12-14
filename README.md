@@ -2,6 +2,13 @@
 
 
 ```
+cd ~/elastic-lab
+sudo docker compose restart
+Get-Service -Name "Elastic Agent"
+
+
+
+
 sudo find / -name "docker-compose.yml" 2>/dev/null | grep -i -E "elastic|elk|kibana"
 mkdir ~/elastic-lab && cd ~/elastic-lab
 nano docker-compose.yml
