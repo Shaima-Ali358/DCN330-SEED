@@ -1,138 +1,81 @@
-تمام، قرأت المحادثة كاملة مع الـ AI الثاني وعرفت وين وصلتي. الحين بنركز على **VECTR فقط، من التجهيز إلى تسجيل النتائج وتوثيقها بالسكرين شوت**، بدون ما نعيد اللابات من البداية.
+تمام، ملف الإعدادات عندك سليم. باقي نغير المفاتيح وكلمات المرور الافتراضية قبل تشغيل VECTR.
 
-## **أولاً: وش بنسوي في VECTR؟**
+## **الخطوة 4: تعديل ملف&#x20;**`.env`
 
-VECTR مختلفة عن BloodHound وElastic:
+أنتِ الحين داخل Nano. هذه الإعدادات اللي بنخليها زي ما هي:
 
-| الأداة          | وظيفتها في الأسايمنت                            |
-| --------------- | ----------------------------------------------- |
-| BloodHound      | تحليل العلاقات والصلاحيات في Active Directory   |
-| Atomic Red Team | محاكاة تقنيات الهجوم                            |
-| Elastic         | البحث عن الأحداث والسجلات وتحليلها              |
-| VECTR           | توثيق الاختبارات ونتائج التنفيذ والكشف والحماية |
+| الإعداد                   | القيمة              |
+| ------------------------- | ------------------- |
+| VECTR_HOSTNAME            | `sravectr.internal` |
+| VECTR_PORT                | `8081`              |
+| VECTR_CERTPROFILE         | `internal`          |
+| VECTR_CONTAINER_LOG_LEVEL | `WARN`              |
+| VECTR_DATA_DIR            | `/var/data/`        |
+| POSTGRES_USER             | `vectr`             |
+| POSTGRES_DB               | `vectr`             |
 
-يعني في VECTR بنسجل الاختبارات اللي سويتيها بالفعل، ونوضح وش نجح ووش فشل ووش ظهر في Elastic.
+منفذ 8081 مناسب لأنه مختلف عن منفذ BloodHound اللي هو 8080.
 
-**ما تحتاجين تعيدين جميع الاختبارات لمجرد أنك ما جهزتي VECTR من البداية.** نقدر نسجل النتائج الموجودة يدويًا.
+### **1. تغيير المفاتيح وكلمات المرور**
 
-## **ثانياً: وش بنسجل من شغلك السابق؟**
-
-بناءً على المحادثة اللي أرسلتيها:
-
-| Test Case         | MITRE ID  | نتيجة التنفيذ المبدئية | نتيجة البحث في Elastic |
-| ----------------- | --------- | ---------------------- | ---------------------- |
-| Kerberoasting     | T1558.003 | خطأ في تشغيل السكربت   | ظهرت أحداث 4769        |
-| Password Spraying | T1110.003 | ملف users.txt مفقود    | ظهرت أحداث 4625        |
-| DCSync            | T1003.006 | Access Denied          | لم تظهر نتائج مطابقة   |
-| LSASS Memory      | T1003.001 | Access Denied          | لم يتم تأكيد الكشف     |
-
-فيه نقطة مهمة بننتبه لها وقت التسجيل: الـ AI الثاني اعتبر بعض النتائج دليلًا على نجاح الهجمات أو منعها بواسطة Defender، لكن الأدلة المذكورة ما تكفي لتأكيد ذلك. مثلاً ظهور Event 4769 وحده لا يثبت نجاح Kerberoasting.
-
-بنسجل النتائج الفعلية بدون ما ننسب نجاح أو فشل لأداة حماية معينة إلا إذا عندنا دليل عليها.
-
-## **ثالثاً: وين نثبت VECTR؟**
-
-على **Ubuntu VM** نفسها اللي فيها BloodHound، بشرط تكون الموارد كافية.
-
-**Ubuntu VM**
-
-Docker & Docker Compose
-
-**BloodHound CE**
-
-موجود مسبقًا
-
-**VECTR**
-
-بنثبته الآن
-
-**DC01 – Windows Server**
-
-Active Directory, Sysmon, Elastic Agent
-
-**CLIENT01 – Windows 11**
-
-Atomic Red Team
-
-**Elastic Cloud**
-
-جمع السجلات وتحليلها
-
-## **رابعاً: خطة شغلنا كاملة**
-
-**VECTR – Assignment 3**
-
-0 / 9
-
-التحقق من Docker والموارد والمنافذ
-
-تحميل VECTR من المصدر الرسمي
-
-إعداد VECTR وتشغيل Docker containers
-
-فتح واجهة VECTR وتسجيل الدخول
-
-إنشاء Assessment خاص بـ Assignment 3
-
-إنشاء Campaigns وتنظيم الاختبارات
-
-إضافة Test Cases وربطها بتقنيات MITRE
-
-تسجيل نتائج التنفيذ والكشف الفعلية
-
-تصوير النتائج النهائية للتقرير
-
-الوقت المتوقع تقريبًا **45–90 دقيقة** إذا ما واجهتنا مشاكل في التثبيت.
-
-## **خامساً: نبدأ التطبيق الآن**
-
-افتحي جهاز **Ubuntu** وافتحي Terminal.
-
-نفذي هذه الأوامر بالترتيب:
-
-**1. نتأكد من Docker:**
+عشان ما تتعبين في تعديل كل سطر يدويًا، اطلعي من Nano بالضغط على `Ctrl + X`، ثم نفذي:
 
 ```
-docker --version
-docker compose version
+chmod 600 .env
 
-sudo mkdir -p /opt/vectr
-sudo chown "$USER":"$USER" /opt/vectr
-cd /opt/vectr
-wget https://github.com/SecurityRiskAdvisors/VECTR/releases/download/ce-9.14.0/sra-vectr-runtime-9.14.0-ce.zip
-unzip sra-vectr-runtime-9.14.0-ce.zip
-ls -la
-nproc
-sudo docker ps -a
-sudo ss -ltn
+for key in VECTR_DATA_KEY JWS_KEY JWE_KEY REDIS_PASSWORD POSTGRES_PASSWORD; do
+  sed -i "s/^${key}=.*/${key}=$(openssl rand -hex 32)/" .env
+done
 ```
 
-**2. نشوف الحاويات اللي تشتغل حاليًا:**
+هذا يولد قيمة عشوائية مختلفة لكل مفتاح وكلمة مرور.
+
+### **2. تغيير اسم المشروع**
 
 ```
-sudo docker ps
+sed -i 's/^COMPOSE_PROJECT_NAME=.*/COMPOSE_PROJECT_NAME=vectr/' .env
 ```
 
-**3. نتأكد من الرام والمساحة المتوفرة:**
+عشان تظهر حاويات VECTR باسم واضح ومختلف عن بقية الحاويات.
+
+### **3. إعداد اسم الموقع محليًا**
 
 ```
-free -h
+echo "127.0.0.1 sravectr.internal" | sudo tee -a /etc/hosts
+```
+
+### **4. تشغيل VECTR**
+
+نفذي:
+
+```
+sudo docker compose config --quiet
+```
+
+إذا ما ظهر أي خطأ، نفذي:
+
+```
+sudo docker compose up -d
+```
+
+انتظري لين يخلص تحميل الـ Images وتشغيل الحاويات. ممكن يأخذ عدة دقائق.
+
+بعدها نفذي:
+
+```
+sudo docker compose ps
+```
+
+```
 df -h /
 ```
 
-**4. نشوف المنافذ المستخدمة:**
+📸 **هنا أول سكرين شوت مهمة للتقرير:** إذا اشتغلت الحاويات بنجاح، احفظي صورة نتائج `docker compose ps`.
 
-```
-sudo ss -tulpn
-```
+عنوان الصورة:
 
-سبب التحقق هو أنك مشغلة BloodHound، بالإضافة إلى أنك جهزتي Elastic محليًا أثناء المحاولات السابقة. ما أبي يصير تعارض في المنافذ أو ترجع مشكلة تعليق الأوبنتو.
+**VECTR Deployment Using Docker Compose**
 
-المصدر الرسمي اللي بنعتمد عليه للتثبيت:
+أرسلي لي النتيجة، وبعدها نفتح واجهة VECTR ونسوي الـ Assessment الخاص بالأسايمنت.
 
-- [VECTR Documentation](https://docs.vectr.io/?utm_source=chatgpt.com)
-- [VECTR GitHub Releases](https://github.com/SecurityRiskAdvisors/VECTR/releases?utm_source=chatgpt.com)
-
-**أرسلي لي صورة نتائج الأوامر كلها.** ما تحتاجين تحفظينها للتقرير، هذي فقط للتحقق من البيئة.
-
-بعدها نبدأ التثبيت حسب وضع جهازك الفعلي. وما راح نحذف BloodHound أو نغير الدومين أو نعيد إعداد Elastic عشان نثبت VECTR.
+**ملاحظة:** اخترت نخلي المنفذ الافتراضي 8081 ونشغل VECTR محليًا على Ubuntu. المساحة المتوفرة لا تزال أقل من المتطلبات الرسمية، لذلك بنراقبها أثناء التثبيت. ولا تحتاجين تشغلين BloodHound أو Elastic المحلي الآن.
