@@ -1,5 +1,6 @@
 ```
 Import-Module "C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1" -Force
+Invoke-AtomicTest T1003.006 -TestNumbers 1
 Invoke-AtomicTest T1558.003 -TestNumbers 1
 Invoke-AtomicTest T1558.003 -GetPrereqs
 Invoke-AtomicTest T1558.003 -TestNumbers 1
