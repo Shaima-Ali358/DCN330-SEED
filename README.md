@@ -2,8 +2,10 @@
 
 
 ```
-admin
-11_ThisIsTheFirstPassword_11
+SPR320 - AD Lab
+
+
+Active Directory lab environment used for Assignment 3 to document security testing and detection results using Atomic Red Team, BloodHound, and Elastic.
 ```
 
 https://sravectr.internal:8081
