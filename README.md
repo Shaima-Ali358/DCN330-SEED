@@ -1,4 +1,11 @@
 ```
+cd ~/.config/bloodhound
+sudo docker compose up -d
+cd ~/Downloads/bloodhound-cli-linux-amd64
+./bloodhound-cli install
+
+
+
 find ~ -name "docker-compose.yml"
 sudo docker compose up -d
 
