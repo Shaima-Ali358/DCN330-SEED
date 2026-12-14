@@ -2,9 +2,28 @@
 
 
 ```
-find ~ -name "docker-compose.yml" | grep -i -E "elastic|elk|kibana"
+sudo find / -name "docker-compose.yml" 2>/dev/null | grep -i -E "elastic|elk|kibana"
+mkdir ~/elastic-lab && cd ~/elastic-lab
+nano docker-compose.yml
+
+version: '3'
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+
 sudo docker compose up -d
-sudo docker ps
+
 
 event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
 
