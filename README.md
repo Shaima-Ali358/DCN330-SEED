@@ -1,4 +1,25 @@
 ```
+Invoke-AtomicTest -List
+
+Invoke-AtomicTest T1558.003 -GetPrereqs
+Invoke-AtomicTest T1558.003 -TestNumbers 1
+
+Invoke-AtomicTest T1110.003 -GetPrereqs
+Invoke-AtomicTest T1110.003 -TestNumbers 1
+
+
+event.code : 4769
+
+event.code : 4625
+
+ادخل إلى Elastic Kibana (عادة http://127.0.0.1:5601 أو IP الأوبنتو).
+
+
+```
+
+
+
+```
 cd ~/.config/bloodhound
 sudo docker compose up -d
 cd ~/Downloads/bloodhound-cli-linux-amd64
