@@ -120,3 +120,17 @@ DCSync	T1003.006	Access denied
 إذا فيه خيار Export للتقرير، احفظيه أيضًا.
 
 📸 Screenshot 5: VECTR Assessment Results and Detection Coverage.
+
+
+
+
+
+
+
+
+
+
+Active Directory Security Testing
+
+
+This campaign documents the security tests performed in my Active Directory lab and evaluates the detection capabilities of Elastic Security and Sysmon.
