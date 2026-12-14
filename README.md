@@ -165,8 +165,10 @@ Copy
 
 اضغطي **Save** بعد كل Test Case، وكرري نفس العملية للأربعة.
 
-📸 **Screenshot مطلوبة:** بعد ما تظهر الاختبارات الأربعة مع بعض في جدول الـ Campaign. لا تصورين كل خانة أثناء التعبئة.
 
+
+
+The System Network Configuration Discovery test was successfully performed using Atomic Red Team. The related process creation events were recorded by Sysmon and were visible in Elastic Security.
 بعدها باقي لنا تسجيل الـ Status والـ Outcome الفعلي لكل اختبار، ثم استخراج النتائج النهائية من Reporting.
 
 **انتبهي:** نصوص Detection وPrevention Guidance هي توصيات دفاعية، وليست إثباتاً أن الاكتشاف أو المنع حصل فعلياً. كذلك اختبار T1016 نتيجته المؤكدة من Lab 4، فلا نسجله على أنه تنفيذ جديد في Assignment 3 إلا إذا كنتِ أعدتيه بالفعل.
