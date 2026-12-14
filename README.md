@@ -1,4 +1,10 @@
-تمام، الحين شفت كل الخانات. بعطيك إعدادات الاختبارات الأربعة دفعة واحدة، عشان ما نرجع لكل خانة لحالها. ما تحتاجين تعبين كل شيء، خصوصاً الخانات الاختيارية اللي ما نحتاجها لتوثيق النتائج.
+تمام، الحين شفت كل الخانات. بعطيك إعدادات الاختبارات الأربعة دفعة واحدة، عشان ما نرجع لكل خانة لحالها. ما تحتاجين تعبين كل شيء، خصوصاً الخانات الاختيارية اللي ما نحتاجها 
+لتوثيق النتائج.
+
+
+Monitor Windows process creation logs and review related activities in Elastic Security.
+
+Apply least privilege and monitor unusual system discovery activities.
 
 ## **1. Basic Information**
 
