@@ -2,6 +2,10 @@
 
 
 ```
+find ~ -name "docker-compose.yml" | grep -i -E "elastic|elk|kibana"
+sudo docker compose up -d
+sudo docker ps
+
 event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
 
 event.code : 4625
