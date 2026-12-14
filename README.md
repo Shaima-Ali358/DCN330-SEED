@@ -1,86 +1,70 @@
-ممتاز، ضبط التثبيت والربط بنجاح! واضح من الصورة الثانية:
+يلا نكمل، وبنعطيك مجموعة خطوات مع بعض عشان نخلص أسرع.
 
-- ✓ Elastic Agent successfully installed.
-- ✓ Successfully enrolled the Elastic Agent.
-- ✓ Hostname: CLIENT01.
-- ✓ Elastic Agent: Running.
-- ✓ Sysmon: Running.
+## **1. التحقق النهائي من Elastic Fleet**
 
-📸 **احتفظي بالصورة الثانية للتقرير.** الأولى ما نحتاجها لأنها تحتوي على الـ Enrollment Token.
+على **Ubuntu**، افتحي Elastic:
 
-**عنوان الصورة الثانية:**\
-Elastic Agent Installation and Service Verification on CLIENT01
+1. روحي إلى **Fleet → Agents**.
+2. تأكدي أن الجهازين موجودين:
+   - `DC01`
+   - `CLIENT01`
+3. تأكدي أن حالتهم **Healthy** وأنهم مرتبطين بالـ Agent Policy المناسبة.
 
-## **الحين نكمل على Ubuntu**
+📸 **Screenshot مهمة للتقرير:** صوري الجهازين مع حالتهم في نفس الصفحة.
 
-### **Step 1 – Fleet**
+**عنوان الصورة:**\
+Elastic Agent Enrollment and Health Status on DC01 and CLIENT01
 
-روحي إلى Elastic → Fleet → Agents.
+## **2. مراجعة أدلة الاختبارات في Elastic**
 
-تأكدي من ظهور DC01 وCLIENT01 وحالتهم Healthy.
+روحي إلى **Discover** وخلي الـ Data View على `logs-*` والوقت على `Last 7 days`.
 
-📸 خذي Screenshot للجهازين إذا ظهروا بحالة Healthy.
+نفذي الاستعلامات التالية واحد واحد في خانة البحث.
 
-### **Step 2 – CLIENT01 Logs**
-
-روحي إلى Discover، واختاري Data view: `logs-*`، وخلي الوقت Last 15 minutes.
-
-نفذي الاستعلامات التالية، كل واحد لحاله.
-
-**Query 1 – جميع سجلات CLIENT01**
+**Query 1 – Failed Login Attempts**
 
 ```
-host.name : "client01"
+host.name : "dc01" and event.code : "4625"
 ```
 
-**Query 2 – Sysmon Logs**
+**Query 2 – Kerberos Service Ticket Events**
 
 ```
-host.name : "client01" and winlog.channel : "Microsoft-Windows-Sysmon/Operational"
+host.name : "dc01" and event.code : "4769"
 ```
 
-**Query 3 – Windows Security Logs**
+**Query 3 – Directory Service Access Events**
 
 ```
-host.name : "client01" and winlog.channel : "Security"
+host.name : "dc01" and event.code : "4662"
 ```
 
-**Query 4 – Process Creation Events**
+**Query 4 – Process Creation Events on CLIENT01**
 
 ```
-host.name : "client01" and winlog.channel : "Microsoft-Windows-Sysmon/Operational" and event.code : "1"
+host.name : "client01" and event.code : "1" and winlog.channel : "Microsoft-Windows-Sysmon/Operational"
 ```
 
-📸 صوري نتائج الاستعلامات الأربعة إذا ظهرت، لأنها تثبت أنواع السجلات اللي نقدر نراقبها من CLIENT01.
+📸 صوري نتيجة كل استعلام، حتى لو طلع No results.
 
-## **وين وصلنا حالياً؟**
+## **3. وضعنا الحالي في VECTR**
 
-Active Directory Environment
+**System Network Configuration Discovery**
 
-BloodHound Setup
+T1016 — Logged / Complete
 
-Elastic Security Setup
+**Password Spraying**
 
-VECTR Environment
+تم إنشاء Test Case — باقي التحقق من النتيجة
 
-VECTR Assessment and Campaign
+**Kerberoasting**
 
-VECTR – Four Test Cases Created
+تم إنشاء Test Case — باقي التحقق من النتيجة
 
-DC01 Monitoring
+**DCSync**
 
-CLIENT01 Elastic Agent Installation
+تم إنشاء Test Case — باقي التحقق من النتيجة
 
-**CLIENT01 Log Collection Verification**
+لا تغيرين نتائج VECTR الحين، لأن وجود سجلات Kerberos أو محاولات تسجيل دخول فاشلة لحاله ما يثبت حدوث الهجوم المحدد.
 
-Remaining Security Testing
-
-Threat Hunting and Detection Analysis
-
-VECTR Final Outcomes
-
-Assignment 3 Report
-
-الحين ما تحتاجين تغيرين أي شيء في Windows. باقي نتأكد أن السجلات توصل فعلياً إلى Elastic، لأن نجاح التثبيت لحاله ما يثبت وصولها.
-
-وبرضو ألغِي الـ Enrollment Token المكشوف من Fleet بعد التأكد من نجاح الربط. ما يحتاج تعيدين تثبيت الـ Agent بسبب إلغاء التوكن.
+**أرسلي لي صورة Fleet ونتائج الاستعلامات الأربعة دفعة وحدة**، وبعدها نحدد وش الأدلة اللي نقدر نعتمد عليها ووش باقي فعلياً، بدون ما نعيد تثبيت أي شيء أو نكرر الشغل اللي خلصناه.
