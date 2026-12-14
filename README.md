@@ -1,3 +1,6 @@
+افتح الرابط http://localhost:5601 أو http://127.0.0.1:5601.
+
+
 ```
 event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
 
