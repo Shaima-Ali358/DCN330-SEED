@@ -1,84 +1,78 @@
-كلامك دقيق 100%، وأوافقك تماماً على التصنيف. لا نعتبر أي اختبار ناجحاً حتى يثبت الربط الزمني في Elastic أو يثبت السبب الجذري بدليل قاطع. الصورة **لن تُحذف**، وسنستخدمها في التقرير بعنوانها الصحيح الذي اقترحتيه: *"Password Spraying and Kerberoasting Test Execution Results on CLIENT01"* مع توضيح أن كلا الاختبارين لم يثبت نجاحهما.
+ممتاز، هاتان الصورتان مهمتان جداً كـ **دليل رؤية (Visibility)**، لكن كما اتفقنا، لا نعتبرهما دليل نجاح للاختبار دون ربط زمني ومطابقة.
 
-الآن، لنجمع **الأدلة القاطعة** التي تفصل بين (نجاح / فشل / حظر). سأعطيك مجموعة أوامر متكاملة لتنفيذها على CLIENT01، ثم مجموعة استعلامات للتحقق في Elastic.
+### تحليل الصورتين:
+
+1. **`event.code : 4769 and host.name : "dc01"` — 543 حدثاً في آخر 7 أيام:**
+   - هذه أحداث طبيعية لطلب تذاكر Kerberos، وهي كثيرة جداً في أي بيئة Active Directory.
+   - العمود `source.ip` يظهر `192.168.56.11` (CLIENT01) وبعضها `::1` (localhost).
+   - **الاستنتاج:** الرؤية موجودة، لكن **لا يمكن الجزم** بأن أي من هذه الأحداث نتج عن اختبار Kerberoasting الأخير بدون تحديد النطاق الزمني بدقة.
+
+2. **`event.code : 4662 and host.name : "dc01"` — 41 حدثاً في آخر 7 أيام:**
+   - هذه أحداث "An operation was performed on an object" — وهي أحداث طبيعية لعمليات على كائنات في Active Directory (مثل تغيير صلاحيات أو قراءة خصائص).
+   - **الاستنتاج:** الرؤية موجودة، لكن **لا يمكن الجزم** بأن أي منها نتج عن محاولة DCSync.
 
 ---
 
-### المجموعة أ: أدلة من CLIENT01 (السبب الجذري)
+### الخطوة التالية: الربط الزمني الدقيق (الأساس للحكم)
 
-نفّذ هذه الأوامر في PowerShell **كمسؤول** على CLIENT01، والتقط سكرين شوت لكل ناتج:
+لنحصل على دليل قاطع، نحتاج إلى **إعادة تنفيذ الاختبارات مع تسجيل الوقت الدقيق** ثم البحث في Elastic **خلال نافذة زمنية محددة**.
 
+#### 1. على CLIENT01 (PowerShell كمسؤول):
 ```powershell
-# 1. التحقق من صلاحيات الحساب الحالي (يفسر DCSync Access Denied)
-whoami /all | Select-String "S-1-5-21|Domain Admins|Enterprise Admins|Administrators"
-
-# 2. التحقق من وجود Rubeus داخل Atomic Red Team (بديل لـ Kerberoasting)
-Get-ChildItem -Path C:\AtomicRedTeam -Recurse -Filter "Rubeus.exe" | Select-Object FullName
-
-# 3. التحقق من وجود Mimikatz و ProcDump (إن وُجدا، نستخدمهما؛ وإن لم يوجدَا، فهذا سبب فشل التشغيل وليس الحظر)
-Get-ChildItem -Path C:\ -Recurse -Filter "mimikatz.exe" -ErrorAction SilentlyContinue | Select-Object FullName
-Get-ChildItem -Path C:\ -Recurse -Filter "procdump.exe" -ErrorAction SilentlyContinue | Select-Object FullName
-
-# 4. التحقق من LSA Protection (دليل على حماية LSASS)
-Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL"
+# تسجيل وقت البدء
+Get-Date
+# إعادة تنفيذ Password Spraying
+Invoke-AtomicTest T1110.003 -TestNumbers 1
+# تسجيل وقت الانتهاء
+Get-Date
 ```
+**📸 التقط سكرين شوت** للوقتين.
 
-**📸 التقط سكرين شوت لكل نتيجة.** هذه الأدلة ستحدد بوضوح: هل الفشل بسبب **عدم وجود الأداة** (Failed Execution) أم **منع الحماية** (Blocked Execution)؟
+#### 2. في Elastic Cloud (Discover):
+- اضغط على محدد الوقت (Last 7 days) واختر **Absolute** أو **Custom**.
+- أدخل **وقت البدء = وقت البدء من PowerShell ناقص دقيقة**، و**وقت الانتهاء = وقت الانتهاء من PowerShell زائد دقيقة**.
+- استخدم الاستعلام:
+  ```kql
+  event.code : 4625 and host.name : "dc01"
+  ```
+- أضف عمود `user.name` و `winlog.event_data.TargetUserName` لعرض أسماء المستخدمين.
+- إذا ظهرت أحداث **بعد** وقت البدء، فهذا دليل مباشر على أن الاختبار ولّدها.
+- **📸 التقط سكرين شوت** للنتائج مع ظهور `@timestamp` و `user.name`.
 
----
-
-### المجموعة ب: أدلة من Elastic (الربط الزمني)
-
-على **Ubuntu**، افتح Elastic Cloud → Discover، وحدد النطاق الزمني **آخر 30 دقيقة** (أو الوقت الدقيق الذي نفذت فيه الاختبارات)، ثم نفّذ الاستعلامات التالية والتقط سكرين شوت لكل منها:
-
+#### 3. كرر نفس الخطوة لاختبار Kerberoasting:
+```powershell
+Get-Date
+Invoke-AtomicTest T1558.003 -TestNumbers 5
+Get-Date
+```
+ثم في Elastic:
 ```kql
-# 1. أحداث Password Spraying (فشل تسجيل الدخول) من DC01
-event.code : 4625 and host.name : "dc01"
-
-# 2. أحداث Kerberoasting (طلب تذاكر) من DC01
 event.code : 4769 and host.name : "dc01"
-
-# 3. أحداث DCSync (محاولة وصول) من DC01
-event.code : 4662 and host.name : "dc01"
 ```
-
-**ملاحظة مهمة:** إذا ظهرت أحداث **بعد وقت تنفيذ الاختبار**، فهذا دليل مباشر على أن الاختبار ولّدها. إذا لم تظهر أي أحداث جديدة في النطاق الزمني، فهذا يعني **Detection Gap** (فجوة في الرؤية) أو أن الاختبار لم يصل إلى DC01 أصلاً.
+مع النطاق الزمني الدقيق، وأضف `user.name` و `winlog.event_data.ServiceName`.
 
 ---
 
-### المجموعة ج: إعادة Kerberoasting بطريقة تعمل (بدون سكربتات محظورة)
+### بخصوص اختبار DCSync (T1003.006):
 
-بعد أن نتأكد من وجود Rubeus (من المجموعة أ)، إذا كان موجوداً، نفّذ:
-```powershell
-# انتقل إلى مجلد Rubeus ثم نفّذ
-.\Rubeus.exe kerberoast /outfile:kerberoast_hashes.txt
+DCSync الحقيقي يولّد `event.code : 4662` مع خاصية محددة:
 ```
-
-إذا لم يكن Rubeus موجوداً، جرب اختبار Atomic Red Team الآخر:
-```powershell
-Invoke-AtomicTest T1558.003 -TestNumbers 2
+winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
 ```
-*(Test 2 يستخدم Rubeus أيضاً، لكنه قد يكون مضمناً في Atomic Red Team).*
+هذا الـ GUID يمثل صلاحية `DS-Replication-Get-Changes`. إذا لم يظهر هذا الحقل في الأحداث التي حصلت عليها، فهذا يعني أن الأحداث الـ 41 ليست DCSync. لنتحقق:
 
-**📸 التقط سكرين شوت** للنتيجة.
-
----
-
-### المجموعة د: إعادة Password Spraying والتحقق الفوري
-
-بعد تنفيذ Password Spraying (الذي أعطى Exit code 2)، **فوراً** (خلال دقيقة) نفّذ استعلام Elastic:
 ```kql
-event.code : 4625 and host.name : "dc01"
+event.code : 4662 and host.name : "dc01" and winlog.event_data.Properties : "*1131f6aa*"
 ```
-وقارن الوقت. إذا ظهرت أحداث جديدة، فهذا دليل على أن الاختبار **نُفّذ وولّد أحداثاً** (حتى لو فشلت المحاولات). إذا لم تظهر، فهذا يعني أن الاختبار لم يصل إلى DC01 (ربما لأن الحسابات المستخدمة غير موجودة في الدومين).
+
+**📸 التقط سكرين شوت** للنتيجة (حتى لو كانت فارغة، فهذا دليل على عدم وجود DCSync فعلي).
 
 ---
 
-### تحديث VECTR (بعد جمع الأدلة)
+### الخلاصة:
 
-لا تحدّث VECTR الآن. انتظر حتى نحصل على الأدلة من المجموعات أ و ب، ثم نصنف كل اختبار بدقة:
-- **Completed / Logged**: إذا وُجدت أحداث في Elastic مرتبطة زمنياً.
-- **Failed**: إذا ثبت أن الاختبار لم ينفذ (مثل عدم وجود الأداة).
-- **Blocked**: إذا ثبت أن الحماية منعت التنفيذ (مثل Antivirus).
+- الصورتان الحاليتان **تُحفظان** كدليل على الرؤية (Visibility).
+- **لا نعتبر أي اختبار ناجحاً** حتى نحصل على الربط الزمني الدقيق.
+- بعد الحصول على الربط الزمني، نحدّث VECTR بالتصنيف الصحيح.
 
-**ابدأ بالمجموعة أ (أوامر CLIENT01) وأرسل الصور. هذه هي الخطوة الحاسمة لتحديد السبب الجذري.**
+**ابدأ بالخطوة 1 (إعادة تشغيل Password Spraying مع تسجيل الوقت) وأرسل لي الصور.**
