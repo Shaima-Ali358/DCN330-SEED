@@ -1,71 +1,58 @@
-تمام، الحين نترك VECTR مفتوح وننتقل إلى **Elastic Security**. ما يحتاج نضيف إعدادات ثانية في VECTR حالياً.
+ممتاز، كذا تأكدنا إن **Elastic يستقبل الـ Logs من DC01**، وحتى آخر الأحداث ظاهرة اليوم الساعة 02:36.
 
-بنعمل مجموعة خطوات مع بعض عشان ما نضيع وقت.
+- عدد السجلات: **151,636** خلال آخر 7 أيام.
+- اسم الجهاز المسجل: `dc01`.
+- Network Connection Events ظاهرة.
+- DNS Query Events ظاهرة.
 
-## **Step 1 – التأكد من جاهزية الأجهزة**
+📸 **احتفظي بهذه الصورة للتقرير.**
 
-خلي الأجهزة التالية شغالة:
+**Screenshot title:** Verifying DC01 Log Collection in Elastic Security
 
-- **DC01 – Windows Server:** الـ Active Directory.
-- **CLIENT01 – Windows 11:** جهاز الاختبارات.
-- **Ubuntu:** عليه VECTR والمتصفح اللي نستخدم فيه Elastic.
+## **الحين نكمل التحقق من الـ Logs**
 
-في DC01 افتحي PowerShell كـ Administrator ونفذي:
+خليك بنفس الصفحة ونفس الـ Data View ونفس الفترة الزمنية.
 
-```
-Get-Service *elastic*, *sysmon*
-```
+**1. Windows Security Logs**
 
-المفروض نشوف Elastic Agent وSysmon بحالة `Running`.
-
-## **Step 2 – التأكد من وصول الـ Logs**
-
-ارجعي إلى Ubuntu وافتحي تبويب **Discover - Elastic** الموجود جنب VECTR.
-
-1. اختاري Data View الخاص بالـ logs، مثل `logs-*`.
-2. غيري الفترة الزمنية إلى `Last 24 hours`.
-3. امسحي أي استعلام سابق.
-4. في خانة KQL اكتبي:
+امسحي الاستعلام الحالي وحطي:
 
 ```
-host.name : "DC01"
+host.name : "dc01" and winlog.channel : "Security"
 ```
 
-5\. اضغطي Refresh.
+اضغطي Refresh وصوري النتيجة.
 
-إذا ما ظهرت نتائج، امسحي الاستعلام وجربي بدون فلتر، لأن اسم الجهاز المسجل في Elastic ممكن يكون مختلف.
-
-## **Step 3 – التأكد من Windows Security Logs**
-
-في نفس صفحة Discover جربي:
+**2. Sysmon Logs**
 
 ```
-winlog.channel : "Security"
+host.name : "dc01" and winlog.channel : "Microsoft-Windows-Sysmon/Operational"
 ```
 
-المفروض تظهر أحداث Windows Security إذا كان جمع السجلات شغال.
+اضغطي Refresh وصوري النتيجة.
 
-بعدها جربي:
+**3. التأكد من وصول سجلات CLIENT01**
 
 ```
-winlog.channel : "Microsoft-Windows-Sysmon/Operational"
+host.name : "client01"
 ```
 
-هذا للتأكد من وصول أحداث Sysmon أيضاً.
+إذا ما ظهرت نتائج، لا تغيرين أي إعدادات حالياً.
 
-## **📸 متى تصورين؟**
+**4. التحقق من سجلات المصادقة**
 
-| الخطوة                                | Screenshot              |
-| ------------------------------------- | ----------------------- |
-| التحقق من الخدمات في PowerShell       | مو ضروري إذا كلها شغالة |
-| ظهور Windows Security Logs في Elastic | مهم                     |
-| ظهور Sysmon Logs في Elastic           | مهم                     |
-| إعدادات VECTR السابقة                 | صورناها خلاص            |
+```
+host.name : "dc01" and event.code : ("4624" or "4625")
+```
 
-## **Step 4 – مراجعة أدلة الاختبارات**
+هذه الأحداث تمثل محاولات تسجيل الدخول الناجحة والفاشلة.
 
-بعد التأكد من وصول السجلات، بنراجع الأدلة المتعلقة بكل Test Case ونوثق النتائج الفعلية في VECTR.
+**5. التحقق من سجلات Kerberos**
 
-خلي الاختبارات الثلاثة المتبقية على `TBD` و`Test Case Complete` مقفل إلى أن نتحقق من نتائجها.
+```
+host.name : "dc01" and event.code : ("4768" or "4769" or "4771")
+```
 
-**نفذي الخطوات 1 إلى 3 كلها وأرسلي لي النتائج مع بعض.** ما تأكدنا للحين إن Elastic يستقبل سجلات حديثة، وعشان كذا اخترت نتحقق من جاهزية الـ Detection أولاً قبل ما نكمل بقية الشغل.
+هذه للتحقق من توفر سجلات مصادقة Kerberos، ووجودها لحاله ما يعتبر دليل على حدوث هجوم.
+
+نفذي الخمس خطوات وأرسلي الصور كلها مع بعض. ما نحتاج نرجع لـ VECTR الآن، لأننا للحين نتحقق من توفر الأدلة قبل تسجيل نتائج الاختبارات المتبقية.
