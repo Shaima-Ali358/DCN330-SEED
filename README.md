@@ -1,171 +1,128 @@
-افتح الرابط http://localhost:5601 أو http://127.0.0.1:5601.
+تمام، قرأت المحادثة كاملة مع الـ AI الثاني وعرفت وين وصلتي. الحين بنركز على **VECTR فقط، من التجهيز إلى تسجيل النتائج وتوثيقها بالسكرين شوت**، بدون ما نعيد اللابات من البداية.
 
+## **أولاً: وش بنسوي في VECTR؟**
+
+VECTR مختلفة عن BloodHound وElastic:
+
+| الأداة          | وظيفتها في الأسايمنت                            |
+| --------------- | ----------------------------------------------- |
+| BloodHound      | تحليل العلاقات والصلاحيات في Active Directory   |
+| Atomic Red Team | محاكاة تقنيات الهجوم                            |
+| Elastic         | البحث عن الأحداث والسجلات وتحليلها              |
+| VECTR           | توثيق الاختبارات ونتائج التنفيذ والكشف والحماية |
+
+يعني في VECTR بنسجل الاختبارات اللي سويتيها بالفعل، ونوضح وش نجح ووش فشل ووش ظهر في Elastic.
+
+**ما تحتاجين تعيدين جميع الاختبارات لمجرد أنك ما جهزتي VECTR من البداية.** نقدر نسجل النتائج الموجودة يدويًا.
+
+## **ثانياً: وش بنسجل من شغلك السابق؟**
+
+بناءً على المحادثة اللي أرسلتيها:
+
+| Test Case         | MITRE ID  | نتيجة التنفيذ المبدئية | نتيجة البحث في Elastic |
+| ----------------- | --------- | ---------------------- | ---------------------- |
+| Kerberoasting     | T1558.003 | خطأ في تشغيل السكربت   | ظهرت أحداث 4769        |
+| Password Spraying | T1110.003 | ملف users.txt مفقود    | ظهرت أحداث 4625        |
+| DCSync            | T1003.006 | Access Denied          | لم تظهر نتائج مطابقة   |
+| LSASS Memory      | T1003.001 | Access Denied          | لم يتم تأكيد الكشف     |
+
+فيه نقطة مهمة بننتبه لها وقت التسجيل: الـ AI الثاني اعتبر بعض النتائج دليلًا على نجاح الهجمات أو منعها بواسطة Defender، لكن الأدلة المذكورة ما تكفي لتأكيد ذلك. مثلاً ظهور Event 4769 وحده لا يثبت نجاح Kerberoasting.
+
+بنسجل النتائج الفعلية بدون ما ننسب نجاح أو فشل لأداة حماية معينة إلا إذا عندنا دليل عليها.
+
+## **ثالثاً: وين نثبت VECTR؟**
+
+على **Ubuntu VM** نفسها اللي فيها BloodHound، بشرط تكون الموارد كافية.
+
+**Ubuntu VM**
+
+Docker & Docker Compose
+
+**BloodHound CE**
+
+موجود مسبقًا
+
+**VECTR**
+
+بنثبته الآن
+
+**DC01 – Windows Server**
+
+Active Directory, Sysmon, Elastic Agent
+
+**CLIENT01 – Windows 11**
+
+Atomic Red Team
+
+**Elastic Cloud**
+
+جمع السجلات وتحليلها
+
+## **رابعاً: خطة شغلنا كاملة**
+
+**VECTR – Assignment 3**
+
+0 / 9
+
+التحقق من Docker والموارد والمنافذ
+
+تحميل VECTR من المصدر الرسمي
+
+إعداد VECTR وتشغيل Docker containers
+
+فتح واجهة VECTR وتسجيل الدخول
+
+إنشاء Assessment خاص بـ Assignment 3
+
+إنشاء Campaigns وتنظيم الاختبارات
+
+إضافة Test Cases وربطها بتقنيات MITRE
+
+تسجيل نتائج التنفيذ والكشف الفعلية
+
+تصوير النتائج النهائية للتقرير
+
+الوقت المتوقع تقريبًا **45–90 دقيقة** إذا ما واجهتنا مشاكل في التثبيت.
+
+## **خامساً: نبدأ التطبيق الآن**
+
+افتحي جهاز **Ubuntu** وافتحي Terminal.
+
+نفذي هذه الأوامر بالترتيب:
+
+**1. نتأكد من Docker:**
 
 ```
-Invoke-AtomicTest T1003.006 -TestNumbers 1
-Invoke-AtomicTest T1003.001 -TestNumbers 1
-.\mimikatz.exe
-
-privilege::debug
-sekurlsa::logonpasswords
-\\\\\\\\\\\\\\\\\\\\\\\\
-
-
-event.code : 4662 and winlog.event_data.Properties : "*1131f6aa-9c07-11d1-f79f-00c04fc2dcd2*"
-
-event.code : 4625
-event.code : 4769
-```
-host.name : "CLIENT01"
-
-```
-Import-Module "C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1" -Force
-Invoke-AtomicTest T1003.006 -TestNumbers 1
-Invoke-AtomicTest T1558.003 -TestNumbers 1
-Invoke-AtomicTest T1558.003 -GetPrereqs
-Invoke-AtomicTest T1558.003 -TestNumbers 1
-Invoke-AtomicTest T1110.003 -GetPrereqs
-Invoke-AtomicTest T1110.003 -TestNumbers 1
-
-
-Get-Module -ListAvailable *Atomic*
-Test-Path C:\AtomicRedTeam
-Set-ExecutionPolicy Bypass -Scope Process -Force
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-
-IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicredteam.ps1' -UseBasicParsing); Install-AtomicRedTeam -getAtomics
-
-Import-Module "C:\AtomicRedTeam\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1" -Force
-
-Invoke-AtomicTest -List
-
-
-Invoke-AtomicTest -List
-
-Invoke-AtomicTest T1558.003 -GetPrereqs
-Invoke-AtomicTest T1558.003 -TestNumbers 1
-
-Invoke-AtomicTest T1110.003 -GetPrereqs
-Invoke-AtomicTest T1110.003 -TestNumbers 1
-
-
-event.code : 4769
-
-event.code : 4625
-
-ادخل إلى Elastic Kibana (عادة http://127.0.0.1:5601 أو IP الأوبنتو).
-
-
+docker --version
+docker compose version
 ```
 
-
+**2. نشوف الحاويات اللي تشتغل حاليًا:**
 
 ```
-cd ~/.config/bloodhound
-sudo docker compose up -d
-cd ~/Downloads/bloodhound-cli-linux-amd64
-./bloodhound-cli install
-
-
-
-find ~ -name "docker-compose.yml"
-sudo docker compose up -d
-
 sudo docker ps
-
-zip bloodhound_data.zip *.json
-
-Invoke-AtomicTest -List
-Invoke-AtomicTest T1558.003
 ```
 
-
-
-```
-sudo apt update
-sudo apt install python3 python3-pip -y
-
-sudo apt install pipx -y
-pipx ensurepath
-pipx install bloodhound
-
-bloodhound-python -u Administrator -p 'shimtoa2024!' -d spr320.test -ns 192.168.56.10 -c All
-```
-
-
+**3. نتأكد من الرام والمساحة المتوفرة:**
 
 ```
-.\SharpHound.exe -c All --outputdirectory C:\Temp
-
-bloodhound-python -u <أدمن_يوزر> -p '<باسوورد>' -d spr320.test -ns <IP_DC01> -c All
-
-
+free -h
+df -h /
 ```
 
-ممتاز، لنبدأ المرحلة الأولى. بما أن بيئتك جاهزة (BloodHound CE، SharpHound، Elastic، Sysmon، وAtomic Red Team مثبتة بالفعل)، **لن تحتاج إلى تشغيل أوامر التثبيت أو النشر**. كل ما نحتاجه الآن هو تشغيل الأدوات الموجودة، جمع البيانات، والبدء في التحليل.
+**4. نشوف المنافذ المستخدمة:**
 
-### 🖥️ ما هي الأجهزة الافتراضية (VMs) التي يجب تشغيلها الآن؟
-
-لإنجاز هذه المرحلة، شغّل الأجهزة التالية:
-
-1.  **Ubuntu VM**: هذه هي التي تستضيف **BloodHound CE** (عبر Docker) و **Elastic Stack**. تأكد من أن خدمات Docker تعمل.
-2.  **CLIENT01 (Windows 11)**: سنستخدمها لتشغيل **SharpHound** لجمع البيانات من الـ Active Directory. (تأكد من أن الجهاز متصل بالدومين `spr320.test`).
-3.  **DC01 (Windows Server)**: يجب أن يكون يعمل لأن SharpHound سيستعلم منه عبر LDAP. (لن نستخدمه لتشغيل الأوامر في هذه الخطوة، لكنه يجب أن يكون متاحاً على الشبكة).
-
----
-
-### 📜 الأوامر والخطوات (المرحلة الأولى)
-
-#### الخطوة 1: جمع البيانات باستخدام SharpHound (من CLIENT01)
-
-افتح **PowerShell كمسؤول (Run as Administrator)** على جهاز **CLIENT01**، ثم انتقل إلى المجلد الذي يحتوي على أداة SharpHound (عادةً ما يكون `C:\Tools` أو مكان التحميل).
-
-نفّذ الأمر التالي لجمع **كل** البيانات (بما في ذلك ACLs، Sessions، Trusts) والتي نحتاجها لتحليل مسارات الهجوم:
-```powershell
-.\SharpHound.exe -c All --outputdirectory C:\Temp
 ```
-**ملاحظة:** إذا كان الدومين يحتوي على عدد كبير من المستخدمين، فقد يستغرق هذا بضع دقائق. بعد الانتهاء، ستجد ملفاً مضغوطاً (`.zip`) في المجلد `C:\Temp`. هذا هو ملف البيانات الذي سنستخدمه.
+sudo ss -tulpn
+```
 
-> **⚠️ تحذير من التعارض:** إذا كانت الأداة ترفض العمل أو تظهر خطأ متعلق بالإصدار، فقد يكون SharpHound لديك مخصصاً لـ BloodHound Legacy وليس CE. في هذه الحالة، استخدم الأمر البديل من **Ubuntu** (إذا كان `bloodhound-python` مثبتاً):
-> ```bash
-> bloodhound-python -u <أدمن_يوزر> -p '<باسوورد>' -d spr320.test -ns <IP_DC01> -c All
-> ```
-> *(استبدل `<أدمن_يوزر>` و `<باسوورد>` و `<IP_DC01>` بالبيانات الصحيحة لدومينك).*
+سبب التحقق هو أنك مشغلة BloodHound، بالإضافة إلى أنك جهزتي Elastic محليًا أثناء المحاولات السابقة. ما أبي يصير تعارض في المنافذ أو ترجع مشكلة تعليق الأوبنتو.
 
-#### الخطوة 2: رفع البيانات وتحليلها في BloodHound CE (من Ubuntu)
+المصدر الرسمي اللي بنعتمد عليه للتثبيت:
 
-1.  افتح متصفح الويب على جهازك المضيف وتوجه إلى واجهة BloodHound CE (عادةً `https://localhost:8080` أو `http://localhost:8080` حسب إعدادك).
-2.  قم بتسجيل الدخول.
-3.  ابحث عن خيار **"File Ingest"** أو **"Upload Data"** (عادةً أيقونة سهم للأعلى في الزاوية).
-4.  اسحب ملف الـ `.zip` الذي جمعته من CLIENT01 إلى الواجهة. سيبدأ BloodHound في معالجة البيانات. انتظر حتى تنتهي العملية.
+- [VECTR Documentation](https://docs.vectr.io/?utm_source=chatgpt.com)
+- [VECTR GitHub Releases](https://github.com/SecurityRiskAdvisors/VECTR/releases?utm_source=chatgpt.com)
 
-#### الخطوة 3: تحليل مسار الهجوم (Attack Path Analysis)
+**أرسلي لي صورة نتائج الأوامر كلها.** ما تحتاجين تحفظينها للتقرير، هذي فقط للتحقق من البيئة.
 
-بعد رفع البيانات، سنستخدم الاستعلامات الجاهزة (Pre-Built Queries) الموجودة في BloodHound للبحث عن مسارات الهجوم. الأسايمنت يطلب منك تحليل مسار هجوم.
-
-1.  في القائمة الجانبية، اذهب إلى **"Analysis"** أو **"Explore"**.
-2.  ابحث عن الاستعلام المسمى **"Shortest Paths to Domain Admins"** أو **"Find Shortest Paths to Domain Admins"**.
-3.  شغّل الاستعلام. ستظهر لك خريطة (Graph) توضح المسار الأقصر من مستخدم/كمبيوتر معين إلى مجموعة Domain Admins.
-4.  **لتحديد نقطة بداية واقعية (Foothold):** اختر مستخدماً عادياً (من مستخدمي BadBlood، مثلاً مستخدم ليس لديه صلاحيات إدارية). انقر عليه بزر الفأرة الأيمن واختر **"Mark as Owned"** (أو "Mark as Owned" في الإصدارات الأحدث). ثم أعد تشغيل استعلام **"Shortest Path from Owned Principals"**.
-5.  **ماذا تفعل الآن؟** انقر على أي عقدة (Node) في المسار (مثل مجموعة أو مستخدم) لعرض التفاصيل. انظر إلى الحواف (Edges) التي تربط العقد (مثلاً `MemberOf`, `GenericAll`, `AdminTo`, `HasSession`). هذه هي الثغرات التي سيستغلها المهاجم.
-
----
-
-### 📸 سكرين شوت مطلوبة الآن (احتفظ بها للتقرير)
-
-يجب أن تأخذ لقطات شاشة واضحة لهذه العناصر:
-
-1.  **صورة لنتيجة الاستعلام في BloodHound**: التقط الشاشة التي تظهر مسار الهجوم (الرسم البياني) من مستخدم "Owned" إلى **Domain Admins**. تأكد من أن أسماء العقد (المستخدمين، المجموعات، الأجهزة) واضحة.
-2.  **صورة لتفاصيل إحدى الحواف (Edge)**: انقر على أحد الأسهم (الحواف) في المسار، والتقط صورة للنافذة المنبثقة التي تشرح نوع الصلاحية (مثلاً `GenericAll` أو `ForceChangePassword`). هذا يثبت أنك فهمت *كيف* يمكن استغلال المسار، وليس مجرد رؤيته.
-
----
-
-### 📝 ماذا بعد؟
-
-بمجرد أن تنتهي من الخطوات أعلاه وتأخذ السكرين شوت، عد إليّ. سننتقل إلى:
-*   **اختيار حملة MITRE ATT&CK** (سأقترح عليك حملة مناسبة وسهلة التطبيق في بيئتك).
-*   **تحديد التقنيات (Techniques)** التي سنستخدمها من Atomic Red Team.
-
-هل واجهت أي مشكلة في تشغيل SharpHound أو رفع البيانات؟ إذا كان كل شيء يعمل، أخبرني وسنكمل.
-
-https://github.com/SpecterOps/SharpHound/releases
+بعدها نبدأ التثبيت حسب وضع جهازك الفعلي. وما راح نحذف BloodHound أو نغير الدومين أو نعيد إعداد Elastic عشان نثبت VECTR.
