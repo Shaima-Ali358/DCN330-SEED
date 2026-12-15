@@ -4,7 +4,11 @@
 - **`Guest`**
 - **`LabAttack`**
 - **`Lab4TestUser`** (يظهر كـ Security Group، لكن قد يكون مستخدم أو مجموعة — سنستخدمه بحذر)
-
+```
+Get-Date
+Invoke-AtomicTest T1558.003 -TestNumbers 5 -TimeoutSeconds 300
+Get-Date
+```
 بما أن `Get-ADUser` و `net user /domain` فشلا بسبب الصلاحيات، سنعتمد على هذه الأسماء مباشرة.
 
 ---
