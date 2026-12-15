@@ -1,54 +1,40 @@
-ممتاز، الآن أصبح لدينا أسماء مستخدمين حقيقية موجودة فعلاً في الدومين (من نافذة Active Directory Users and Computers):
+ممتاز، هذه النتيجة **مهمة جداً** وتوضح سبباً جديداً ومحدداً.
 
-- **`Administrator`**
-- **`Guest`**
-- **`LabAttack`**
-- **`Lab4TestUser`** (يظهر كـ Security Group، لكن قد يكون مستخدم أو مجموعة — سنستخدمه بحذر)
-```
-Get-Date
-Invoke-AtomicTest T1558.003 -TestNumbers 5 -TimeoutSeconds 300
-Get-Date
-```
-بما أن `Get-ADUser` و `net user /domain` فشلا بسبب الصلاحيات، سنعتمد على هذه الأسماء مباشرة.
+### تحليل نتيجة Kerberoasting (T1558.003 - Test 5):
+الاختبار استخدم PowerShell `KerberosRequestorSecurityToken`، لكنه فشل في الاتصال بـ LDAP:
+- `Ldap Error(0x51 -- Server Down): ldap_connect`
+- `Failed to retrieve DN for domain "%USERDNSDOMAIN%": 0x00000051`
+- `Ldap Error(0x31 -- Invalid Credentials): ldap_bind_sW`
 
----
+**التفسير:**
+- المتغير البيئي `%USERDNSDOMAIN%` غير معرّف في جلسة PowerShell الحالية، لذلك فشل الاختبار في تحديد الدومين.
+- حتى لو تم تحديد الدومين، فإن `Invalid Credentials` يعني أن الاختبار لا يملك بيانات اعتماد صالحة للاتصال بـ LDAP (لأنه يعمل في سياق مستخدم غير مصرح له بقراءة الـ SPNs).
+- **التصنيف الصحيح:** **Failed Execution (Environment/Prerequisite Issue)** — ليس حظراً من Antivirus، ولا نجاحاً.
 
-### المجموعة 1: إنشاء `users.txt` بأسماء حقيقية (على CLIENT01)
+### ما يجب فعله الآن:
 
+#### 1. التحقق من المتغير البيئي (على CLIENT01):
 ```powershell
-"Administrator","Guest","LabAttack" | Out-File -FilePath "$env:TEMP\users.txt" -Encoding ASCII
-Get-Content "$env:TEMP\users.txt"
+$env:USERDNSDOMAIN
+$env:USERDOMAIN
 ```
+**📸 التقط سكرين شوت** للنتيجة. إذا كان `USERDNSDOMAIN` فارغاً، فهذا يفسر الخطأ.
 
-**📸 التقط سكرين شوت** للتحقق.
-
----
-
-### المجموعة 2: إعادة تنفيذ Password Spraying مع تسجيل الوقت
-
+#### 2. تجربة الاختبار البديل (Test 6 - WinPwn Kerberoasting):
 ```powershell
-Get-Date
-Invoke-AtomicTest T1110.003 -TestNumbers 1 -TimeoutSeconds 300
-Get-Date
+Invoke-AtomicTest T1558.003 -TestNumbers 6 -TimeoutSeconds 300
 ```
+**📸 التقط سكرين شوت** للنتيجة.
 
-**📸 التقط سكرين شوت** لوقت البدء والانتهاء والنتيجة.
-
----
-
-### المجموعة 3: التحقق في Elastic (فوراً بعد التنفيذ)
-
-على **الأوبنتو**، افتح Elastic Cloud → Discover:
-1. اضبط النطاق الزمني: **Absolute**، من وقت البدء (ناقص دقيقة) إلى وقت الانتهاء (زائد دقيقة).
-2. استخدم الاستعلام:
-   ```kql
-   event.code : 4625 and host.name : "dc01"
-   ```
-3. أضف عمود `user.name` و `winlog.event_data.TargetUserName`.
-4. إذا ظهرت أحداث تخص `Administrator` أو `Guest` أو `LabAttack` **خلال النافذة الزمنية**، فهذا دليل مباشر على أن الاختبار **نُفذ فعلاً وولّد أحداثاً**.
-
-**📸 التقط سكرين شوت** للنتائج.
+#### 3. التحقق من وجود Rubeus (Test 2):
+```powershell
+Invoke-AtomicTest T1558.003 -TestNumbers 2 -TimeoutSeconds 300
+```
+**📸 التقط سكرين شوت** للنتيجة.
 
 ---
 
-**ابدأ بالمجموعة 1 و 2 على CLIENT01، وأرسل لي الصور.**
+### بخصوص Password Spraying:
+في الصورة السابقة، الاختبار نُفذ الساعة **7:57:49 PM** (وليس 7:44). نحتاج إلى التحقق في Elastic عن أحداث بين **7:57 و 7:58 PM**. لكن بما أنك الآن في CLIENT01، دعنا نكمل اختبارات Kerberoasting أولاً، ثم نعود إلى Elastic لنتحقق من كلا الاختبارين معاً.
+
+**نفذ الأوامر 1 و 2 و 3 وأرسل الصور.**
